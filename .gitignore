@@ -1,0 +1,18 @@
+# 本地去重数据库、耗时日志与临时缓存
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/fetch_timings.jsonl
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# 每日抓取线索（仅保留模板）
+inbox/*
+!inbox/TEMPLATE.md
+
+# 每日运行输出与视频缓存（仅保留占位文件；参考样例统一存放在 examples/）
+output/*
+!output/.gitkeep
+.video_cache/

@@ -1,0 +1,1008 @@
+{
+  "date": "2026-12-11",
+  "article": "article.md",
+  "updated_at": "2026-12-11T10:22:45",
+  "naming_convention": "最终成稿顺序编号（原图: NN-1.jpg, NN-2.png；浏览器截图: NN-tweet.png, NN-arena.png）",
+  "highlight_count": 3,
+  "total_items": 37,
+  "highlights_raw": [
+    "OpenAI 官网短暂闪现 **GPT-6.3 Astra** 与全新的 **Persistent（持久）**推理档位，随后迅速撤下，外界猜测可能临近发布。",
+    "Anthropic 发布 12 月风险报告更新，首次披露未发布内部模型 **Model 5 / 6 / 7**，因测出掩盖行为已**叫停 Model 7 进一步内部部署**，并预测若不人为放缓，**2028 年底前超级智能概率超过 50%**。",
+    "阿里通义千问开源 **Qwen-SVG**，首次尝试用**纯代码**统一视觉、语言与音频生成，迅速登顶海外开发者社区热榜。"
+  ],
+  "items": [
+    {
+      "index": 1,
+      "code": "01",
+      "section": "Anthropic",
+      "dot": "🟢",
+      "title": "发布 12 月风险报告更新：披露内部 Model 5/6/7，叫停 Model 7 内部部署",
+      "highlight": true,
+      "page_url": "",
+      "tweet_url": "https://x.com/AnthropicAI/status/2131186019987063040",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZN--JiWIAERdpY?format=jpg&name=large",
+        "https://pbs.twimg.com/media/HZOEkIWXgAAaMwk?format=jpg&name=large",
+        "https://pbs.twimg.com/media/HZNi1HwW4AACSCc?format=jpg&name=large",
+        "https://pbs.twimg.com/media/HZNpGMCXoAABebR?format=png&name=large"
+      ],
+      "screenshot_target": "https://x.com/AnthropicAI/status/2131186019987063040",
+      "matched_sources": [
+        "@AnthropicAI（List 1）｜@scaling01 & @testingcatalog（List 2）"
+      ],
+      "downloaded": [
+        {
+          "file": "01-1.jpg",
+          "url": "https://pbs.twimg.com/media/HZOEkIWXgAAaMwk?format=jpg&name=large",
+          "kind": "direct",
+          "bytes": 76814,
+          "width": 1072,
+          "height": 247,
+          "sha256": "daa3b89de98136bd"
+        },
+        {
+          "file": "01-2.jpg",
+          "url": "https://pbs.twimg.com/media/HZNi1HwW4AACSCc?format=jpg&name=large",
+          "kind": "direct",
+          "bytes": 142024,
+          "width": 1219,
+          "height": 1119,
+          "sha256": "a6c764ce7a0bdd3a"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "01-tweet.png",
+          "tag": "tweet",
+          "source": "browser_screenshots/step_104.png",
+          "bytes": 256810,
+          "width": 595,
+          "height": 584,
+          "imported_at": "2026-12-11T10:22:44"
+        }
+      ],
+      "status": "ok",
+      "note": "direct（另有 1 张跳过）"
+    },
+    {
+      "index": 2,
+      "code": "02",
+      "section": "Anthropic",
+      "dot": "🟢",
+      "title": "主动式办公代理 Claude Duet 结束预览，面向 150 多国取消候补名单开放",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/claudeai/status/2131090969177334183",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZMo7vBWAAA49U7?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "THE DECODER",
+        "TestingCatalog",
+        "@claudeai & @ClaudeDevs（List 1）｜@testingcatalog（List 2）"
+      ],
+      "downloaded": [],
+      "screenshots": [
+        {
+          "file": "02-tweet.png",
+          "tag": "tweet",
+          "source": "browser_screenshots/step_106.png",
+          "bytes": 265817,
+          "width": 595,
+          "height": 618,
+          "imported_at": "2026-12-11T10:22:44"
+        }
+      ],
+      "status": "ok_shot_only",
+      "note": "URLError"
+    },
+    {
+      "index": 3,
+      "code": "03",
+      "section": "Anthropic",
+      "dot": "🟢",
+      "title": "上线 Claude 统一更新日志页，支持筛选与 RSS 订阅",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/claudeai/status/2131062331207569431",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZMNyCbXEAAzbeX?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@claudeai（List 1）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 4,
+      "code": "04",
+      "section": "Anthropic",
+      "dot": "🟡",
+      "title": "《时代》周刊评选 Dario Amodei 为 2026 年度人物",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/rowancheung/status/2131187896363499563",
+      "image_urls": [],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@rowancheung（List 3）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 5,
+      "code": "05",
+      "section": "Google",
+      "dot": "🟢",
+      "title": "联手三星、Gentle Monster 与 Warby Parker 打造的 Gemini 智能眼镜正式开售",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/GeminiApp/status/2131049150938845451",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZNKEmDXoAAT_k1?format=jpg&name=large",
+        "https://pbs.twimg.com/media/HZL_Ok4aEAACmSm?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@GeminiApp & @Google & @Android（List 1）"
+      ],
+      "downloaded": [
+        {
+          "file": "05-1.jpg",
+          "url": "https://pbs.twimg.com/media/HZNKEmDXoAAT_k1?format=jpg&name=large",
+          "kind": "direct",
+          "bytes": 232146,
+          "width": 2048,
+          "height": 1152,
+          "sha256": "73eff708566a379a"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "05-tweet.png",
+          "tag": "tweet",
+          "source": "browser_screenshots/step_108.png",
+          "bytes": 60167,
+          "width": 595,
+          "height": 614,
+          "imported_at": "2026-12-11T10:22:44"
+        }
+      ],
+      "status": "ok",
+      "note": "direct（另有 1 张跳过）"
+    },
+    {
+      "index": 6,
+      "code": "06",
+      "section": "Google",
+      "dot": "🟢",
+      "title": "发布 Gemini Transcribe 1 与 Transcribe Live 1，流式识别登顶 Voice Arena 第 1",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/sundarpichai/status/2131077945620086944",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZMb-IDbIAENgP0?format=jpg&name=large",
+        "https://pbs.twimg.com/media/HZMem2QaYAAiJSp?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "TestingCatalog",
+        "THE DECODER",
+        "@sundarpichai（Demis Hassabis 转发）& @OfficialLoganK（List 1）｜@testingcatalog（List 2）｜@dotey（List 3）"
+      ],
+      "downloaded": [
+        {
+          "file": "06-1.jpg",
+          "url": "https://pbs.twimg.com/media/HZMb-IDbIAENgP0?format=jpg&name=large",
+          "kind": "direct",
+          "bytes": 90931,
+          "width": 2048,
+          "height": 1152,
+          "sha256": "ebe4024b6ada0d9d"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "06-tweet.png",
+          "tag": "tweet",
+          "source": "browser_screenshots/step_115.png",
+          "bytes": 83146,
+          "width": 595,
+          "height": 660,
+          "imported_at": "2026-12-11T10:22:45"
+        }
+      ],
+      "status": "ok",
+      "note": "direct（另有 1 张跳过）"
+    },
+    {
+      "index": 7,
+      "code": "07",
+      "section": "Google",
+      "dot": "🟢",
+      "title": "DeepMind 发布 AlphaFold Kinome：三维预测细胞信号传导，迈向虚拟细胞",
+      "highlight": false,
+      "page_url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
+      "tweet_url": "https://x.com/GoogleDeepMind/status/2131026645905551768",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZLtF8nWUAE88gd?format=jpg&name=large",
+        "https://pbs.twimg.com/media/HZLtSpIWcAMSK07?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "Google DeepMind Blog",
+        "@GoogleDeepMind（List 1）"
+      ],
+      "downloaded": [
+        {
+          "file": "07-1.jpg",
+          "url": "https://pbs.twimg.com/media/HZLtF8nWUAE88gd?format=jpg&name=large",
+          "kind": "direct",
+          "bytes": 310551,
+          "width": 2048,
+          "height": 870,
+          "sha256": "3f45be45bbc911d5"
+        },
+        {
+          "file": "07-2.jpg",
+          "url": "https://pbs.twimg.com/media/HZLtSpIWcAMSK07?format=jpg&name=large",
+          "kind": "direct",
+          "bytes": 141012,
+          "width": 2048,
+          "height": 1152,
+          "sha256": "5985e1836d3cd27b"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "07-tweet.png",
+          "tag": "tweet",
+          "source": "browser_screenshots/step_117.png",
+          "bytes": 357314,
+          "width": 595,
+          "height": 813,
+          "imported_at": "2026-12-11T10:22:45"
+        }
+      ],
+      "status": "ok",
+      "note": "direct"
+    },
+    {
+      "index": 8,
+      "code": "08",
+      "section": "Google",
+      "dot": "🟢",
+      "title": "Search Live 新增视觉回复，Playground 扩至 30 多国，SynthID 支持 C2PA",
+      "highlight": false,
+      "page_url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
+      "tweet_url": "https://x.com/sundarpichai/status/2131077945620086944",
+      "image_urls": [
+        "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/SynthID_Detector_-_Content_Cred.max-600x600.format-webp.webp",
+        "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/SearchLive_socialshare.max-600x600.format-webp.webp",
+        "https://pbs.twimg.com/media/HZMb-IDbIAENgP0?format=jpg&name=large",
+        "https://pbs.twimg.com/media/HZMem2QaYAAiJSp?format=jpg&name=large",
+        "https://pbs.twimg.com/media/HZMaUYzWYAArssh?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "Google AI Blog",
+        "@sundarpichai（Demis Hassabis 转发）& @OfficialLoganK（List 1）｜@testingcatalog（List 2）｜@dotey（List 3）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 9,
+      "code": "09",
+      "section": "Google",
+      "dot": "🟢",
+      "title": "Gemini 接入超 70 款应用并推 Nano Banana 3 自定义风格，Notebook 漫画全量上线",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/Google/status/2131115363450417508",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZNMIvzWEAAX62I?format=jpg&name=large",
+        "https://pbs.twimg.com/media/HZNM3S0bAAAfaME?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@Google & @GeminiApp & @demishassabis（List 1）｜@emollick & @dotey & @op7418 & @vista8（List 3）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 10,
+      "code": "10",
+      "section": "Google",
+      "dot": "🟡",
+      "title": "Antigravity 曝「额度一键重置按钮」新开关",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/testingcatalog/status/2131058810617999691",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZMKnJhWQAAy6oR?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@testingcatalog & @auricxofficial（List 2）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 11,
+      "code": "11",
+      "section": "Google",
+      "dot": "🟡",
+      "title": "开源实时音乐伴奏模型 Magenta RealTime 3",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/Gorden_Sun/status/2130910076911452325",
+      "image_urls": [],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@Gorden_Sun（@dotey 转发，List 3）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 12,
+      "code": "12",
+      "section": "OpenAI",
+      "dot": "🟡",
+      "title": "官网短暂闪现 GPT-6.3 Astra 与「Persistent」持久推理档位",
+      "highlight": true,
+      "page_url": "",
+      "tweet_url": "https://x.com/testingcatalog/status/2130963728703041823",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZKz8t5WEAAHHki?format=jpg&name=large"
+      ],
+      "screenshot_target": "https://x.com/testingcatalog/status/2130963728703041823",
+      "matched_sources": [
+        "TestingCatalog",
+        "@scaling01 & @testingcatalog & @apples_jimmy（List 2）"
+      ],
+      "downloaded": [
+        {
+          "file": "12-1.jpg",
+          "url": "https://pbs.twimg.com/media/HZKz8t5WEAAHHki?format=jpg&name=large",
+          "kind": "direct",
+          "bytes": 55425,
+          "width": 1600,
+          "height": 900,
+          "sha256": "091816be2a34340d"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "12-tweet.png",
+          "tag": "tweet",
+          "source": "browser_screenshots/step_121.png",
+          "bytes": 122181,
+          "width": 595,
+          "height": 971,
+          "imported_at": "2026-12-11T10:22:45"
+        }
+      ],
+      "status": "ok",
+      "note": "direct"
+    },
+    {
+      "index": 13,
+      "code": "13",
+      "section": "OpenAI",
+      "dot": "🟢",
+      "title": "GPT-6.2 Astra 数小时重建冷冻电镜 3D 蛋白结构",
+      "highlight": false,
+      "page_url": "https://openai.com/index/reconstructing-molecular-structures-with-ai",
+      "tweet_url": "https://x.com/OpenAI/status/2131129311134650805",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZDz_ZxXAAA-NUF?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "OpenAI News",
+        "@OpenAI & @gdb & @AravSrinivas（List 1）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 14,
+      "code": "14",
+      "section": "OpenAI",
+      "dot": "🟢",
+      "title": "GPT-6.2 Cyber 无线修复路由器漏洞，筹备推出网络安全产品",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/OpenAI/status/2131129311134650805",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZDz_ZxXAAA-NUF?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@OpenAI & @gdb & @AravSrinivas（List 1）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 15,
+      "code": "15",
+      "section": "OpenAI",
+      "dot": "🟢",
+      "title": "官方推广个人代理 ChatGPT Dot，扩大与洛克希德·马丁合作",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/OpenAI/status/2131102053875544569",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZMyx1ZasAATbxs?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@OpenAI & @gdb（List 1）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 16,
+      "code": "16",
+      "section": "阿里",
+      "dot": "🟢",
+      "title": "通义千问开源 Qwen-SVG：首次用纯代码统一视觉、语言与音频生成",
+      "highlight": true,
+      "page_url": "",
+      "tweet_url": "https://x.com/Alibaba_Qwen/status/2130971078004724007",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZK454nbgAAXWgv?format=jpg&name=large"
+      ],
+      "screenshot_target": "https://x.com/Alibaba_Qwen/status/2130971078004724007",
+      "matched_sources": [
+        "@Alibaba_Qwen（List 1）"
+      ],
+      "downloaded": [
+        {
+          "file": "16-1.jpg",
+          "url": "https://pbs.twimg.com/media/HZK454nbgAAXWgv?format=jpg&name=large",
+          "kind": "direct",
+          "bytes": 212979,
+          "width": 2048,
+          "height": 1152,
+          "sha256": "b4275714f0b421ba"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "16-tweet.png",
+          "tag": "tweet",
+          "source": "browser_screenshots/step_123.png",
+          "bytes": 210869,
+          "width": 595,
+          "height": 971,
+          "imported_at": "2026-12-11T10:22:45"
+        }
+      ],
+      "status": "ok",
+      "note": "direct"
+    },
+    {
+      "index": 17,
+      "code": "17",
+      "section": "DeepSeek",
+      "dot": "🟠",
+      "title": "外媒传 DeepSeek 拟寻求 2,500 亿美元估值在上海科创板 IPO",
+      "highlight": false,
+      "page_url": "https://maccus.fr/en/deepseek-ipo-250-billion/",
+      "tweet_url": "https://x.com/teortaxesTex/status/2130980818159911088",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZLDuY6XMAAAsmS?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "Hacker News (AI 热门)",
+        "@teortaxesTex（引用 @jukan05，List 2）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 18,
+      "code": "18",
+      "section": "Black Forest Labs",
+      "dot": "🟢",
+      "title": "发布首个扩散语言模型 Flung 8B，单次可输出 6.5 个 Token",
+      "highlight": false,
+      "page_url": "https://the-decoder.com/black-forest-labs-releases-flung-8b-its-first-language-model-built-with-its-flux-image-generation-technique/",
+      "tweet_url": "https://x.com/bfl_ai/status/2130936846410518746",
+      "image_urls": [
+        "https://the-decoder.com/wp-content/uploads/2026/09/bfl_black_orest_labs_logo-2.png"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "THE DECODER",
+        "@bfl_ai（List 1）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 19,
+      "code": "19",
+      "section": "Black Forest Labs",
+      "dot": "🟢",
+      "title": "收购瑞士机器人公司 mimic robotics，成立机器人事业部",
+      "highlight": false,
+      "page_url": "https://the-decoder.com/ai-image-and-video-startup-black-forest-labs-moves-into-manufacturing-robots-by-acquiring-mimic-robotics/",
+      "tweet_url": "https://x.com/bfl_ai/status/2130936846410518746",
+      "image_urls": [
+        "https://the-decoder.com/wp-content/uploads/2026/10/bfl_black_orest_labs_logo-1.png"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "THE DECODER",
+        "@bfl_ai（List 1）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 20,
+      "code": "20",
+      "section": "xAI",
+      "dot": "🟢",
+      "title": "Grok Bot 正式登陆 Apple Watch",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/bot/status/2131129663707898296",
+      "image_urls": [],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@bot（List 1）"
+      ],
+      "downloaded": [],
+      "screenshots": [
+        {
+          "file": "20-tweet.png",
+          "tag": "tweet",
+          "source": "browser_screenshots/step_129.png",
+          "bytes": 96139,
+          "width": 595,
+          "height": 474,
+          "imported_at": "2026-12-11T10:22:45"
+        }
+      ],
+      "status": "ok_shot_only",
+      "note": ""
+    },
+    {
+      "index": 21,
+      "code": "21",
+      "section": "Meta",
+      "dot": "🟢",
+      "title": "个人代理 Muse 扩至中东六国与北欧三国并接入 DoorDash，Ember 1.1 冲上 OpenRouter 第 2",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/Muse/status/2130922118519128415",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZKNvdvaYAA8wF1?format=jpg&name=large",
+        "https://pbs.twimg.com/media/HZMNjvvbEAA3kjo?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@Muse（List 1）｜@OpenRouter 转发 @alexandr_wang（List 2）"
+      ],
+      "downloaded": [
+        {
+          "file": "21-1.jpg",
+          "url": "https://pbs.twimg.com/media/HZMNjvvbEAA3kjo?format=jpg&name=large",
+          "kind": "direct",
+          "bytes": 144804,
+          "width": 1096,
+          "height": 2048,
+          "sha256": "b5902a81278940c6"
+        }
+      ],
+      "screenshots": [],
+      "status": "ok",
+      "note": "direct（另有 1 张跳过）"
+    },
+    {
+      "index": 22,
+      "code": "22",
+      "section": "Meta",
+      "dot": "🟢",
+      "title": "Meta FAIR 发布通用大脑基础模型，统一 5 种脑部记录设备",
+      "highlight": false,
+      "page_url": "https://the-decoder.com/meta-brings-the-foundation-model-approach-behind-modern-ai-to-brain-research/",
+      "tweet_url": "",
+      "image_urls": [
+        "https://the-decoder.com/wp-content/uploads/2025/02/meta-brain-decoding.jpg"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "THE DECODER"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 23,
+      "code": "23",
+      "section": "苹果",
+      "dot": "🟢",
+      "title": "推送 HomeView 27.3，开放接入 ChatGPT、Claude 与 Gemini",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "",
+      "image_urls": [
+        "http://www.techmeme.com/261210/i47.jpg"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "Techmeme"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 24,
+      "code": "24",
+      "section": "微软",
+      "dot": "🟡",
+      "title": "MAI Code 2.1 在 Coding Agent Index 获 53 分，追平 GPT-6.2 Astra",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/testingcatalog/status/2131090081125638601",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZMnIg5XgAEI16E?format=jpg&name=large",
+        "https://pbs.twimg.com/media/HZMnIhHXQAABbL_?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "OpenAI News",
+        "TestingCatalog",
+        "@testingcatalog（引用 @ArtificialAnlys，List 2）"
+      ],
+      "downloaded": [
+        {
+          "file": "24-1.jpg",
+          "url": "https://pbs.twimg.com/media/HZMnIg5XgAEI16E?format=jpg&name=large",
+          "kind": "direct",
+          "bytes": 135165,
+          "width": 1398,
+          "height": 1398,
+          "sha256": "744b947d99e9c561"
+        },
+        {
+          "file": "24-2.jpg",
+          "url": "https://pbs.twimg.com/media/HZMnIhHXQAABbL_?format=jpg&name=large",
+          "kind": "direct",
+          "bytes": 36579,
+          "width": 380,
+          "height": 380,
+          "sha256": "6ebaa8f64912549c"
+        }
+      ],
+      "screenshots": [],
+      "status": "ok",
+      "note": "direct"
+    },
+    {
+      "index": 25,
+      "code": "25",
+      "section": "Midjourney",
+      "dot": "🟣",
+      "title": "Midjourney V9 实测出炉，社区热议“通用 AI 越强审美反而退步”",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/op7418/status/2130863372761764304",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZJYv3Za8AA5QRx?format=jpg&name=large",
+        "https://pbs.twimg.com/media/HZJvn88a4AAQIBo?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@op7418（List 3）"
+      ],
+      "downloaded": [
+        {
+          "file": "25-1.jpg",
+          "url": "https://pbs.twimg.com/media/HZJvn88a4AAQIBo?format=jpg&name=large",
+          "kind": "direct",
+          "bytes": 599228,
+          "width": 1533,
+          "height": 2048,
+          "sha256": "cf2bbee973ce4360"
+        }
+      ],
+      "screenshots": [],
+      "status": "ok",
+      "note": "direct（另有 1 张跳过）"
+    },
+    {
+      "index": 26,
+      "code": "26",
+      "section": "Manus",
+      "dot": "🟢",
+      "title": "单日五连更新：接 Nano Banana 3 建 3D 网站、长视频先出分镜、Slides 默认出 PPTX",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/ManusAI/status/2131046867899461647",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZLERAqa0AEGjNu?format=jpg&name=large",
+        "https://pbs.twimg.com/media/HZLfu7KaMAAq3QH?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@ManusAI（List 1）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 27,
+      "code": "27",
+      "section": "Mistral",
+      "dot": "🟢",
+      "title": "桌面端 Vibe Desktop 登陆 Linux，展示零售视觉检索模型 Clipstral",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/IsidorN/status/2131058879446515848",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZMKfpgXkAA_sWX?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@MistralAI（转发 @IsidorN，List 1）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 28,
+      "code": "28",
+      "section": "Ideogram",
+      "dot": "🟣",
+      "title": "开源社区为 Ideogram 4.6 Dev 推出低显存量化与 2 步加速 Turbo LoRA",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/ideogram_ai/status/2131028247240732827",
+      "image_urls": [],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@ideogram_ai（转发 @studio_yebisu & 引用 @_akhaliq，List 1）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 29,
+      "code": "29",
+      "section": "Cohere",
+      "dot": "🟢",
+      "title": "开源语音模型 Cohere Transcribe 2 登陆 Superwhisper，本地实时字幕极快",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/cohere/status/2131155233594040333",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZOA6jtawAAzl34?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@cohere（List 1）｜@vista8（List 3）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 30,
+      "code": "30",
+      "section": "Canva",
+      "dot": "🟢",
+      "title": "推出对话式 AI 设计助手 Cora，免费版至商业版均可用",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/testingcatalog/status/2131132028653318243",
+      "image_urls": [],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@testingcatalog（引用 @canva，List 2）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 31,
+      "code": "31",
+      "section": "其它",
+      "dot": "🟡",
+      "title": "美国众议院推动开源权重 AI 监管法案，拟设实名 KYC 与高额罚款引强烈反弹",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/RyanLeeMiniMax/status/2131041336115773748",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZIK-xuXgAA8KOJ?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@RyanLeeMiniMax（List 1）｜@elder_plinius（List 2）"
+      ],
+      "downloaded": [
+        {
+          "file": "31-1.jpg",
+          "url": "https://pbs.twimg.com/media/HZIK-xuXgAA8KOJ?format=jpg&name=large",
+          "kind": "direct",
+          "bytes": 255212,
+          "width": 1113,
+          "height": 2048,
+          "sha256": "0e602e268b232bed"
+        }
+      ],
+      "screenshots": [],
+      "status": "ok",
+      "note": "direct"
+    },
+    {
+      "index": 32,
+      "code": "32",
+      "section": "其它",
+      "dot": "🟡",
+      "title": "英国上诉法院终审裁定 AI 模型权重本身不构成版权侵权",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "",
+      "image_urls": [],
+      "screenshot_target": "",
+      "matched_sources": [],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 33,
+      "code": "33",
+      "section": "其它",
+      "dot": "🟡",
+      "title": "英伟达黄仁勋向国会透露：拟对区域云改卖为“保留算力所有权”",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "",
+      "image_urls": [],
+      "screenshot_target": "",
+      "matched_sources": [],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 34,
+      "code": "34",
+      "section": "其它",
+      "dot": "🟣",
+      "title": "瑞士再保险 2.2 亿英里数据：Waymo 理赔率较人类低逾 86%",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/emollick/status/2131091377408876851",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZMoSTiWYAEs_OV?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@emollick（List 3）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "download_failed",
+      "note": "URLError"
+    },
+    {
+      "index": 35,
+      "code": "35",
+      "section": "其它",
+      "dot": "🟢",
+      "title": "OpenRouter 数据：12 月至今 71% 付费流向发布不足 3 个月的新模型",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/OpenRouter/status/2131018654620041516",
+      "image_urls": [],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@OpenRouter（List 2）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    },
+    {
+      "index": 36,
+      "code": "36",
+      "section": "社区反馈",
+      "dot": "🟢",
+      "title": "Arena 上线多模态指数与四大职业榜：61% Agent 任务含图像文档",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/arena/status/2131083956951117992",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZM1bMpbUAAq_-N?format=png&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "THE DECODER",
+        "@arena（List 2）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "download_failed",
+      "note": "URLError"
+    },
+    {
+      "index": 37,
+      "code": "37",
+      "section": "社区反馈",
+      "dot": "🟣",
+      "title": "多 Agent 大规模群体频现“官僚化”失控，耗尽共享资源",
+      "highlight": false,
+      "page_url": "",
+      "tweet_url": "https://x.com/emollick/status/2131012656551407722",
+      "image_urls": [
+        "https://pbs.twimg.com/media/HZLglYLW0AA9Yvo?format=jpg&name=large"
+      ],
+      "screenshot_target": "",
+      "matched_sources": [
+        "@emollick（引用 @ahall_research，List 3）"
+      ],
+      "downloaded": [],
+      "screenshots": [],
+      "status": "pending",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,458 @@
+{
+  "_notes": [
+    "X (Twitter) 核心追踪清单（共 64 个活跃账号：List 1 44 个 + List 2 12 个 + List 3 8 个；已于 2026-12-11 实测成员名单并同步更新），按 3 个私有 X List 分组。",
+    "在 X 网页端建好 3 个私有 List（Make private）后，把 https://x.com/i/lists/你的ID 填进每组各自的 url 字段。",
+    "X 官方限制：单个 List 最多 5,000 个账号，单账号最多 1,000 个 List；List 名称 1~25 字符且不能以数字开头。实操建议每个 List 控制在 20~60 个高活跃账号以保持信噪比。",
+    "防坑提示：DeepSeek 梁文锋、月之暗面杨植麟、智谱唐杰在 X 上基本无公开活跃个人号，务必警惕高仿假号；添加时顺手核对头像与认证标识。",
+    "优化日志说明：每次发现待修/待增/待降噪账号，都会按轮次追加到 optimization_log（第 n 次优化）。每次运行 fetch.py 或触发 Skill 抓取时都会自动检查并提醒所有 status 为 pending 的条目；你在 X 上处理完后，把对应条目的 status 改为 done（或不需要改则改为 ignored）即可消除提醒。"
+  ],
+  "optimization_log": [
+    {
+      "round": 1,
+      "title": "第 1 次优化：首批建 List 时未搜到/疑似失效账号",
+      "recorded_at": "2026-12-07",
+      "note": "首次对照清单创建 3 个 X List 时的遗留核查项",
+      "items": [
+        {
+          "id": "opt-1-1",
+          "action": "fix_handle",
+          "handle": "@Alibaba_Wan",
+          "list_id": "ai-official-execs",
+          "status": "ignored",
+          "resolved_at": "2026-12-11",
+          "reason": "在 X 搜索未找到该账号，暂未加入 List 1",
+          "suggestion": "已由 @AlibabaGroup 与 @Alibaba_Qwen 替代覆盖（2026-12-11 用户确认忽略）"
+        },
+        {
+          "id": "opt-1-2",
+          "action": "check_active",
+          "handle": "@xai",
+          "list_id": "ai-official-execs",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "疑似废弃/长期不活跃",
+          "suggestion": "核实 xAI 官方动态是否已迁至 @grok 或其他主号，酌情替换（2026-12-11 实测 List 1 已替换为 @grok 并新增 @bot）"
+        },
+        {
+          "id": "opt-1-3",
+          "action": "fix_handle",
+          "handle": "@TwoMinPapers",
+          "list_id": "ai-reviewers",
+          "status": "ignored",
+          "resolved_at": "2026-12-11",
+          "reason": "在 X 搜索未找到该账号，暂未加入 List 3",
+          "suggestion": "确认搜不到不再添加（2026-12-11 用户确认忽略）"
+        },
+        {
+          "id": "opt-1-4",
+          "action": "fix_handle",
+          "handle": "@imxiaohu",
+          "list_id": "ai-reviewers",
+          "status": "ignored",
+          "resolved_at": "2026-12-11",
+          "reason": "在 X 搜索未找到该账号，暂未加入 List 3",
+          "suggestion": "确认搜不到不再添加（2026-12-11 用户确认忽略）"
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "title": "第 2 次优化：首轮联调发现的降噪与高价值增补",
+      "recorded_at": "2026-12-07",
+      "note": "基于 2026-12-07 首次全流程抓取联调（List 1/2/3 + Techmeme + TestingCatalog）",
+      "items": [
+        {
+          "id": "opt-2-1",
+          "action": "move_or_remove",
+          "handle": "@elonmusk",
+          "list_id": "ai-official-execs",
+          "status": "done",
+          "resolved_at": "2026-12-08",
+          "reason": "单日发帖/转帖极高频且夹杂大量非 AI 政治/杂谈，刷屏占满 List 1 前 29 条大部分，挤掉了其他 32 个官方号动态",
+          "suggestion": "从 List 1 移出（或单独建一个低频大 V List），避免盖住官方发布（2026-12-08 已确认移出，List 1 噪音大幅下降）"
+        },
+        {
+          "id": "opt-2-2",
+          "action": "add",
+          "handle": "@darioamodei",
+          "list_id": "ai-official-execs",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "Techmeme 实测证实 Anthropic CEO Dario Amodei 已在 X 活跃发帖（监管与 AI 节奏表态）",
+          "suggestion": "加入 List 1（AI 官方与负责人）并补充到 accounts"
+        },
+        {
+          "id": "opt-2-3",
+          "action": "add",
+          "handle": "@legit_api",
+          "list_id": "ai-leaks-clues",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "OpenAI Codex Astra Next（疑似 GPT 6.3 Astra）线索一手源，被 @testingcatalog 引用",
+          "suggestion": "加入 List 2（AI 前瞻爆料与代码挖掘）并补充到 accounts"
+        },
+        {
+          "id": "opt-2-4",
+          "action": "add",
+          "handle": "@auricxofficial",
+          "list_id": "ai-leaks-clues",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "Google Antigravity PixelBots 代码挖掘一手源，被 @testingcatalog 引用",
+          "suggestion": "加入 List 2（AI 前瞻爆料与代码挖掘）并补充到 accounts"
+        },
+        {
+          "id": "opt-2-5",
+          "action": "add",
+          "handle": "@RyanLeeMiniMax",
+          "list_id": "ai-official-execs",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "MiniMax 核心工程师，第一时间披露 MFlashKV 硬件成本对比与 768 会话基准数据",
+          "suggestion": "加入 List 1（国模背景负责人与研究者）并补充到 accounts"
+        },
+        {
+          "id": "opt-2-6",
+          "action": "check_active",
+          "handle": "@OpenRouterAI",
+          "list_id": "ai-leaks-clues",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "首轮扫描显示转帖账号名为 @OpenRouter",
+          "suggestion": "顺手核对 List 2 内是否已指向 @OpenRouter 最新官方 handle，同步更新配置"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "title": "第 3 次优化：2026-12-08 早报扫描新发现候选号",
+      "recorded_at": "2026-12-08",
+      "note": "移出 @elonmusk 后 List 1 信息量大涨，本次从 3 个 List 中筛出的高信噪比候选与更名核查项",
+      "items": [
+        {
+          "id": "opt-3-1",
+          "action": "check_active",
+          "handle": "@lmarena_ai",
+          "list_id": "ai-leaks-clues",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "2026-12-08 扫描显示 Arena.ai 现用 handle 为 @arena",
+          "suggestion": "核对 List 2 中是否已指向 @arena 最新官方号，同步更新配置"
+        },
+        {
+          "id": "opt-3-2",
+          "action": "add",
+          "handle": "@AlibabaGroup",
+          "list_id": "ai-official-execs",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "阿里官方主号，本次 HappyWan 视频模型（45 秒 / 70 参考）由此号发布（可配合 opt-1-1 兜底通义万相动态）",
+          "suggestion": "加入 List 1（AI 官方与负责人）并补充到 accounts"
+        },
+        {
+          "id": "opt-3-3",
+          "action": "add",
+          "handle": "@cohere",
+          "list_id": "ai-official-execs",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "发布 Apache 2.0 开源语音转文字模型 Transcribe 2.0（三源共振）",
+          "suggestion": "加入 List 1（AI 官方与负责人）并补充到 accounts"
+        },
+        {
+          "id": "opt-3-4",
+          "action": "add",
+          "handle": "@reflection_ai",
+          "list_id": "ai-official-execs",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "开源权重厂商，完成 839B MoE 模型 Beam 2 预训练",
+          "suggestion": "加入 List 1（AI 官方与负责人）并补充到 accounts"
+        },
+        {
+          "id": "opt-3-5",
+          "action": "add",
+          "handle": "@GoodfireAI",
+          "list_id": "ai-leaks-clues",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "AI 可解释性与安全监控团队，为 Kimi K3.1 Pro 开源 10 款免费安全监控器（531 赞）",
+          "suggestion": "加入 List 2（AI 前瞻爆料与代码挖掘）并补充到 accounts"
+        },
+        {
+          "id": "opt-3-6",
+          "action": "add",
+          "handle": "@thinkymachines",
+          "list_id": "ai-official-execs",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "Inkling 2 系列在 HF、Arena 安全榜与 1.7-bit 量化中高频出现",
+          "suggestion": "加入 List 1（AI 官方与负责人）并补充到 accounts"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "title": "第 4 次优化：2026-12-10 补齐海外生图/生视频、产品线与官方开发者一手源",
+      "recorded_at": "2026-12-10",
+      "note": "补录今日漏抓或仅靠侧翼转发捡到的官方一手账号（FLUX 3.1 Video、Ideogram 4.6 Dev、ClaudeDevs、Meta 个人 AI 代理 Muse）",
+      "items": [
+        {
+          "id": "opt-4-1",
+          "action": "add",
+          "handle": "@bfl_ai",
+          "list_id": "ai-official-execs",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "Black Forest Labs 官方账号，12 月 9 日发布 FLUX 3.1 Video（Design Arena 参考生视频榜首）未直接命中 List 1，仅靠 @OpenRouter 侧翼兜底",
+          "suggestion": "加入 List 1（海外官方号）并补充到 accounts"
+        },
+        {
+          "id": "opt-4-2",
+          "action": "add",
+          "handle": "@ideogram_ai",
+          "list_id": "ai-official-execs",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "Ideogram 官方账号，发布 9B 开放权重图像编辑模型 Ideogram 4.6 Dev（3,195 赞），仅靠 @huggingface 与 @btibor91 转发捡到",
+          "suggestion": "加入 List 1（海外官方号）并补充到 accounts"
+        },
+        {
+          "id": "opt-4-3",
+          "action": "add",
+          "handle": "@ClaudeDevs",
+          "list_id": "ai-official-execs",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "Anthropic 官方开发者更新号，第一时间发布 Claude 异步工具等高赞更新（2,167 赞）",
+          "suggestion": "加入 List 1（海外官方号）并补充到 accounts"
+        },
+        {
+          "id": "opt-4-4",
+          "action": "add",
+          "handle": "@Muse",
+          "list_id": "ai-official-execs",
+          "status": "done",
+          "resolved_at": "2026-12-11",
+          "reason": "Meta 个人 AI 代理 Muse 独立官方账号（原 @AIatMeta 偏底层研究，今日 Muse 登陆中国香港等产品线动态容易漏抓）",
+          "suggestion": "加入 List 1（海外官方号）并补充到 accounts"
+        }
+      ]
+    }
+  ],
+  "credibility_levels": {
+    "official": "🟢 已官宣 — 官方账号/博客正式发布",
+    "clue": "🟡 强线索 — 高管明确暗示、前端代码/灰度截图、SDK/榜单/OpenRouter 偷跑实证",
+    "rumor": "🟠 业内传闻（待证实） — 匿名爆料、未经证实的截图或时间表，写稿严禁当实锤",
+    "community": "💬 社区反馈 — 一线实测体验、对比评测与冷静观点"
+  },
+  "x_lists": [
+    {
+      "id": "ai-official-execs",
+      "name": "AI 官方与负责人",
+      "url": "https://x.com/i/lists/2129832995158946251",
+      "default_credibility": "official_or_clue",
+      "max_posts_to_scan": 35,
+      "enabled": true,
+      "note": "共 44 个实测在线成员（2026-12-11 核对）：海外官方号 18 + 国模官方号 13 + 海外高管 9 + 国模背景负责人/研究者 4。",
+      "handles_quick_view": [
+        "@OpenAI", "@AnthropicAI", "@claudeai", "@ClaudeDevs", "@GoogleDeepMind", "@GeminiApp",
+        "@AIatMeta", "@Muse", "@grok", "@bot", "@MistralAI", "@huggingface", "@perplexity_ai",
+        "@bfl_ai", "@ideogram_ai", "@cohere", "@reflection_ai", "@thinkymachines",
+        "@deepseek_ai", "@AlibabaGroup", "@Alibaba_Qwen", "@Kimi_Moonshot", "@Zai_org",
+        "@MiniMax_AI", "@Hailuo_AI", "@Kling_ai", "@TencentHunyuan", "@StepFun_ai",
+        "@XiaomiMiMo", "@ViduAI_official", "@ManusAI",
+        "@sama", "@gdb", "@DarioAmodei", "@demishassabis", "@OfficialLoganK", "@alexalbert__",
+        "@AmandaAskell", "@AravSrinivas", "@JeffDean",
+        "@JustinLin610", "@huybery", "@peakji", "@RyanLeeMiniMax"
+      ],
+      "accounts": [
+        { "handle": "@OpenAI", "name": "OpenAI", "sub_group": "海外官方号", "default_tag": "official", "focus": "官方发布" },
+        { "handle": "@AnthropicAI", "name": "Anthropic", "sub_group": "海外官方号", "default_tag": "official", "focus": "官方发布（弥补无原生 RSS）" },
+        { "handle": "@claudeai", "name": "Claude", "sub_group": "海外官方号", "default_tag": "official", "focus": "Claude 产品功能更新" },
+        { "handle": "@ClaudeDevs", "name": "Claude Developers", "sub_group": "海外官方号", "default_tag": "official", "focus": "Anthropic 官方开发者、Claude Code 与 Agent 更新" },
+        { "handle": "@GoogleDeepMind", "name": "Google DeepMind", "sub_group": "海外官方号", "default_tag": "official", "focus": "Gemini 与前沿研究" },
+        { "handle": "@GeminiApp", "name": "Gemini App", "sub_group": "海外官方号", "default_tag": "official", "focus": "面向普通用户的 Gemini 产品更新" },
+        { "handle": "@AIatMeta", "name": "AI at Meta", "sub_group": "海外官方号", "default_tag": "official", "focus": "Llama 与开源研究" },
+        { "handle": "@Muse", "name": "Meta Muse", "sub_group": "海外官方号", "default_tag": "official", "focus": "Meta 个人 AI 代理 Muse 产品与地区开放公告" },
+        { "handle": "@grok", "name": "Grok (xAI)", "sub_group": "海外官方号", "default_tag": "official", "focus": "Grok 系列发布（2026-12-11 替换原 @xai）" },
+        { "handle": "@bot", "name": "Grok Bot", "sub_group": "海外官方号", "default_tag": "official", "focus": "Grok 个人代理与穿戴设备应用更新" },
+        { "handle": "@MistralAI", "name": "Mistral AI", "sub_group": "海外官方号", "default_tag": "official", "focus": "欧洲主力模型与开源更新" },
+        { "handle": "@huggingface", "name": "Hugging Face", "sub_group": "海外官方号", "default_tag": "official", "focus": "开源社区重磅模型与工具" },
+        { "handle": "@perplexity_ai", "name": "Perplexity", "sub_group": "海外官方号", "default_tag": "official", "focus": "AI 搜索产品动态" },
+        { "handle": "@bfl_ai", "name": "Black Forest Labs", "sub_group": "海外官方号", "default_tag": "official", "focus": "FLUX 图像/视频生成、扩散语言模型与机器人动态" },
+        { "handle": "@ideogram_ai", "name": "Ideogram", "sub_group": "海外官方号", "default_tag": "official", "focus": "Ideogram 图像生成与编辑模型发布" },
+        { "handle": "@cohere", "name": "Cohere", "sub_group": "海外官方号", "default_tag": "official", "focus": "Cohere 企业与开源语音/文本模型发布" },
+        { "handle": "@reflection_ai", "name": "Reflection AI", "sub_group": "海外官方号", "default_tag": "official", "focus": "Reflection AI 开源权重模型动态" },
+        { "handle": "@thinkymachines", "name": "Thinking Machines", "sub_group": "海外官方号", "default_tag": "official", "focus": "Inkling 系列模型与研究进展" },
+
+        { "handle": "@deepseek_ai", "name": "DeepSeek", "sub_group": "国模官方号", "default_tag": "official", "focus": "DeepSeek 模型与开源发布（注意：梁文锋无公开个人号）" },
+        { "handle": "@AlibabaGroup", "name": "Alibaba Group", "sub_group": "国模官方号", "default_tag": "official", "focus": "阿里官方主号（兜底通义万相等视频/多模态发布）" },
+        { "handle": "@Alibaba_Qwen", "name": "Alibaba Qwen (通义千问)", "sub_group": "国模官方号", "default_tag": "official", "focus": "Qwen 系列开源与闭源模型官方发布" },
+        { "handle": "@Kimi_Moonshot", "name": "Kimi (月之暗面)", "sub_group": "国模官方号", "default_tag": "official", "focus": "Kimi 模型、开源权重与产品动态" },
+        { "handle": "@Zai_org", "name": "Z.ai / 智谱 GLM", "sub_group": "国模官方号", "default_tag": "official", "focus": "智谱国际官方" },
+        { "handle": "@MiniMax_AI", "name": "MiniMax", "sub_group": "国模官方号", "default_tag": "official", "focus": "MiniMax 基础模型、语音与多模态发布" },
+        { "handle": "@Hailuo_AI", "name": "海螺 AI (MiniMax)", "sub_group": "国模官方号", "default_tag": "official", "focus": "海螺视频生成模型更新" },
+        { "handle": "@Kling_ai", "name": "可灵 Kling (快手)", "sub_group": "国模官方号", "default_tag": "official", "focus": "快手可灵视频生成模型动态" },
+        { "handle": "@TencentHunyuan", "name": "腾讯混元", "sub_group": "国模官方号", "default_tag": "official", "focus": "混元大模型、3D 与视频开源发布" },
+        { "handle": "@StepFun_ai", "name": "阶跃星辰 StepFun", "sub_group": "国模官方号", "default_tag": "official", "focus": "Step 系列多模态、语音与 Agent 模型" },
+        { "handle": "@XiaomiMiMo", "name": "小米 MiMo", "sub_group": "国模官方号", "default_tag": "official", "focus": "小米 MiMo 系列推理与开源模型" },
+        { "handle": "@ViduAI_official", "name": "Vidu (生数科技)", "sub_group": "国模官方号", "default_tag": "official", "focus": "Vidu 视频生成模型更新" },
+        { "handle": "@ManusAI", "name": "Manus AI", "sub_group": "国模官方号", "default_tag": "official", "focus": "通用 AI Agent 产品更新" },
+
+        { "handle": "@sama", "name": "Sam Altman", "sub_group": "海外高管与负责人", "default_tag": "clue", "focus": "OpenAI CEO，极爱发隐晦剧透、发布预告与产能说明" },
+        { "handle": "@gdb", "name": "Greg Brockman", "sub_group": "海外高管与负责人", "default_tag": "clue", "focus": "OpenAI 联合创始人，常转发技术细节与演示" },
+        { "handle": "@DarioAmodei", "name": "Dario Amodei", "sub_group": "海外高管与负责人", "default_tag": "clue", "focus": "Anthropic CEO，政策监管、安全与 AI 节奏表态" },
+        { "handle": "@demishassabis", "name": "Demis Hassabis", "sub_group": "海外高管与负责人", "default_tag": "clue", "focus": "Google DeepMind 负责人" },
+        { "handle": "@OfficialLoganK", "name": "Logan Kilpatrick", "sub_group": "海外高管与负责人", "default_tag": "clue", "focus": "Google AI Studio / Gemini 开发者生态，剧透非常高频" },
+        { "handle": "@alexalbert__", "name": "Alex Albert", "sub_group": "海外高管与负责人", "default_tag": "clue", "focus": "Anthropic，常发 Claude 能力演示与提示词技巧" },
+        { "handle": "@AmandaAskell", "name": "Amanda Askell", "sub_group": "海外高管与负责人", "default_tag": "clue", "focus": "Anthropic 模型性格与对齐相关讨论" },
+        { "handle": "@AravSrinivas", "name": "Aravind Srinivas", "sub_group": "海外高管与负责人", "default_tag": "clue", "focus": "Perplexity CEO，高频分享产品进展与行业观点" },
+        { "handle": "@JeffDean", "name": "Jeff Dean", "sub_group": "海外高管与负责人", "default_tag": "clue", "focus": "AI 系统与前沿研究重要人物" },
+
+        { "handle": "@JustinLin610", "name": "林俊旸 (Junyang Lin)", "sub_group": "国模背景负责人与研究者", "default_tag": "clue", "focus": "前阿里 Qwen 技术负责人，现独立研究世界模型/Agent，对国模与开源生态极活跃" },
+        { "handle": "@huybery", "name": "惠彬原 (Binyuan Hui)", "sub_group": "国模背景负责人与研究者", "default_tag": "clue", "focus": "前阿里 Qwen 核心研究员，代码、推理与 Agent 方向" },
+        { "handle": "@peakji", "name": "季逸超 (Peak Ji)", "sub_group": "国模背景负责人与研究者", "default_tag": "clue", "focus": "Manus 联合创始人/首席科学家，常分享 Agent 技术与产品思路" },
+        { "handle": "@RyanLeeMiniMax", "name": "Ryan Lee (MiniMax)", "sub_group": "国模背景负责人与研究者", "default_tag": "clue", "focus": "MiniMax 开源负责人，第一时间披露开源模型、论文与生态观点" }
+      ]
+    },
+    {
+      "id": "ai-leaks-clues",
+      "name": "AI 前瞻爆料与代码挖掘",
+      "url": "https://x.com/i/lists/2129835539448922242",
+      "default_credibility": "clue_or_rumor",
+      "max_posts_to_scan": 25,
+      "enabled": true,
+      "note": "共 12 个实测在线成员（2026-12-11 核对）：海外代码挖掘 6 + 偷跑雷达/安全团队 4 + 开源深度盯盘 2。写稿前务必区分【🟡 强线索】与【🟠 待证实传闻】。",
+      "handles_quick_view": [
+        "@btibor91", "@testingcatalog", "@elder_plinius", "@apples_jimmy", "@legit_api", "@auricxofficial",
+        "@arena", "@OpenRouter", "@UnslothAI", "@GoodfireAI",
+        "@teortaxesTex", "@scaling01"
+      ],
+      "accounts": [
+        {
+          "handle": "@btibor91",
+          "name": "Tibor Blaho",
+          "sub_group": "海外代码挖掘与爆料",
+          "default_tag": "clue",
+          "reliability": "high",
+          "focus": "扒 ChatGPT/Claude/Gemini 前端代码、隐藏开关与定价页，有截图证据时可标【强线索】"
+        },
+        {
+          "handle": "@testingcatalog",
+          "name": "TestingCatalog",
+          "sub_group": "海外代码挖掘与爆料",
+          "default_tag": "clue",
+          "reliability": "high",
+          "focus": "系统追踪各大 AI 应用灰度更新与未发布测试功能"
+        },
+        {
+          "handle": "@elder_plinius",
+          "name": "Pliny the Liberator",
+          "sub_group": "海外代码挖掘与爆料",
+          "default_tag": "rumor",
+          "reliability": "medium",
+          "focus": "安全边界测试、系统提示词与新模型早期线索（需交叉核实）"
+        },
+        {
+          "handle": "@apples_jimmy",
+          "name": "Jimmy Apples",
+          "sub_group": "海外代码挖掘与爆料",
+          "default_tag": "rumor",
+          "reliability": "medium-low",
+          "focus": "知名神秘爆料号，发 OpenAI 等内部风声与谜语（务必标【待证实传闻】，切勿当官宣）"
+        },
+        {
+          "handle": "@legit_api",
+          "name": "legit_api",
+          "sub_group": "海外代码挖掘与爆料",
+          "default_tag": "clue",
+          "reliability": "high",
+          "focus": "OpenAI / Anthropic 匿名路由与未发布模型代码挖掘一手源"
+        },
+        {
+          "handle": "@auricxofficial",
+          "name": "auricxofficial",
+          "sub_group": "海外代码挖掘与爆料",
+          "default_tag": "clue",
+          "reliability": "high",
+          "focus": "Google Antigravity / Arena 匿名模型代码与灰度挖掘一手源"
+        },
+        {
+          "handle": "@arena",
+          "name": "Arena (原 LMArena)",
+          "sub_group": "国模偷跑/神秘模型雷达",
+          "default_tag": "clue",
+          "reliability": "high",
+          "focus": "各大厂与国模最常先以匿名模型现身盲测及榜单更新的地方"
+        },
+        {
+          "handle": "@OpenRouter",
+          "name": "OpenRouter",
+          "sub_group": "国模偷跑/神秘模型雷达",
+          "default_tag": "clue",
+          "reliability": "high",
+          "focus": "各大厂常在此以神秘代号灰度测试并公布真实调用榜单"
+        },
+        {
+          "handle": "@UnslothAI",
+          "name": "Unsloth",
+          "sub_group": "国模偷跑/神秘模型雷达",
+          "default_tag": "clue",
+          "reliability": "high",
+          "focus": "国模一开源几乎第一时间出量化版与架构拆解，极快捕捉权重发布"
+        },
+        {
+          "handle": "@GoodfireAI",
+          "name": "Goodfire AI",
+          "sub_group": "安全与可解释性雷达",
+          "default_tag": "clue",
+          "reliability": "high",
+          "focus": "AI 可解释性与前沿模型安全监控研究团队"
+        },
+        {
+          "handle": "@teortaxesTex",
+          "name": "teortaxes",
+          "sub_group": "国模/开源深度盯盘",
+          "default_tag": "clue",
+          "reliability": "medium-high",
+          "focus": "高频追踪 DeepSeek 及国产开源模型权重、架构细节与算力动向"
+        },
+        {
+          "handle": "@scaling01",
+          "name": "scaling01",
+          "sub_group": "国模/开源深度盯盘",
+          "default_tag": "clue",
+          "reliability": "medium",
+          "focus": "极快跟进海内外前沿模型基准、匿名测试与 DeepSeek 等新动向（需结合一手源核实）"
+        }
+      ]
+    },
+    {
+      "id": "ai-reviewers",
+      "name": "AI 一线实测与点评",
+      "url": "https://x.com/i/lists/2129836389042974988",
+      "default_credibility": "community",
+      "max_posts_to_scan": 25,
+      "enabled": true,
+      "note": "共 10 个账号（海外 6 + 中文双语 4），补齐真实上手体验、国模对比评测和冷静观点。",
+      "handles_quick_view": [
+        "@karpathy", "@emollick", "@simonw", "@swyx", "@rowancheung", "@TwoMinPapers",
+        "@op7418", "@dotey", "@vista8", "@imxiaohu"
+      ],
+      "accounts": [
+        { "handle": "@karpathy", "name": "Andrej Karpathy", "sub_group": "海外实测与点评", "default_tag": "community", "focus": "极高含金量的趋势判断、模型体感与科普长帖" },
+        { "handle": "@emollick", "name": "Ethan Mollick", "sub_group": "海外实测与点评", "default_tag": "community", "focus": "常获早期内测资格，最擅长用普通人听得懂的话评测新模型" },
+        { "handle": "@simonw", "name": "Simon Willison", "sub_group": "海外实测与点评", "default_tag": "community", "focus": "极快的实测拆解、冷静不吹嘘" },
+        { "handle": "@swyx", "name": "Swyx", "sub_group": "海外实测与点评", "default_tag": "community", "focus": "AI 工程师生态、行业趋势整理" },
+        { "handle": "@rowancheung", "name": "Rowan Cheung", "sub_group": "海外实测与点评", "default_tag": "community", "focus": "热点汇总极快（注意过滤过度夸张的营销语气，尽量追回一手源）" },
+        { "handle": "@TwoMinPapers", "name": "Károly Zsolnai-Fehér", "sub_group": "海外实测与点评", "default_tag": "community", "status": "not_found", "status_note": "2026-12-07 登记：未搜到，暂未加入 List，待修复", "focus": "视觉/视频/论文类惊艳进展科普" },
+
+        { "handle": "@op7418", "name": "歸藏 (Guizang)", "sub_group": "中文双语实测与快讯", "default_tag": "community", "focus": "国内外 AI 应用、视频/图像模型（可灵/海螺/万相等）一手实测极快" },
+        { "handle": "@dotey", "name": "宝玉", "sub_group": "中文双语实测与快讯", "default_tag": "community", "focus": "高质量双语 AI 动态、长文精译、提示词与 Agent 工具点评" },
+        { "handle": "@vista8", "name": "向阳乔木", "sub_group": "中文双语实测与快讯", "default_tag": "community", "focus": "AI 编程工具、Agent 实践与普通人可落地的效率玩法" },
+        { "handle": "@imxiaohu", "name": "小互", "sub_group": "中文双语实测与快讯", "default_tag": "community", "status": "not_found", "status_note": "2026-12-07 登记：未搜到，暂未加入 List，待核实 @xiaohuggg", "focus": "国内外 AI 资讯与开源工具搬运极快（添加时可顺手核对 @xiaohuggg）" }
+      ]
+    }
+  ]
+}
