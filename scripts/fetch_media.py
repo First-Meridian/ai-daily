@@ -53,15 +53,26 @@ try:
 except Exception:
     Image = None
 
-# Windows 终端（常见 cp936/GBK）输出 emoji 安全处理
-for stream in (sys.stdout, sys.stderr):
-    if hasattr(stream, "reconfigure"):
-        try:
-            stream.reconfigure(encoding="utf-8", errors="replace")
-        except Exception:
-            pass
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
+from common import (  # noqa: E402
+    ROOT_DIR,
+    SKIP_IMAGE_RE,
+    build_opener,
+    build_ssl_context,
+    configure_utf8_stdio,
+    dedupe_image_urls as dedupe_urls,
+    extract_tweet_status_id,
+    host_of,
+    load_merged_settings,
+    normalize_image_url,
+    resolve_proxy,
+)
+
+configure_utf8_stdio()
+
 DEFAULT_CONFIG = ROOT_DIR / "config" / "sources.json"
 OUTPUT_DIR = ROOT_DIR / "output"
 
@@ -96,14 +107,6 @@ CHALLENGE_MARKERS = (
     "access denied",
 )
 
-SKIP_IMAGE_RE = re.compile(
-    r"(?:^data:|favicon|1x1|spacer|blank\.gif|pixel\.(?:gif|png|jpg)|gravatar\.com|"
-    r"doubleclick\.net|feedburner\.com|stats\.wp\.com|/emoji/|twemoji|"
-    r"abs\.twimg\.com|profile_images|profile_banners|img\.shields\.io|"
-    r"\.(?:svg|ico|mp4|webm|mov|m3u8)(?:\?|$))",
-    re.IGNORECASE,
-)
-
 GENERIC_STOPWORDS = {
     "the", "and", "for", "with", "from", "that", "this", "into", "over", "after",
     "new", "now", "has", "have", "are", "was", "were", "will", "can", "its",
@@ -113,6 +116,76 @@ GENERIC_STOPWORDS = {
     "claude", "gemini", "chatgpt", "gpt", "com", "https", "http", "www",
     "status", "x", "github", "org", "net", "io",
 }
+
+THIRD_PARTY_MEDIA_DOMAINS = {
+    "the-decoder.com", "techcrunch.com", "theverge.com", "9to5mac.com",
+    "arstechnica.com", "venturebeat.com", "zdnet.com", "cnbc.com",
+    "fortune.com", "forbes.com", "theguardian.com", "time.com",
+    "engadget.com", "mashable.com", "axios.com", "semafor.com",
+    "techmeme.com", "storage.ghost.io",
+}
+
+OFFICIAL_SOURCE_DOMAINS = {
+    "pbs.twimg.com",
+    "openai.com", "blog.google", "deepmind.google", "storage.googleapis.com",
+    "lh3.googleusercontent.com", "anthropic.com", "claude.com", "huggingface.co",
+    "cdn-uploads.huggingface.co", "github.com", "raw.githubusercontent.com",
+    "user-images.githubusercontent.com", "ai.meta.com", "about.fb.com",
+    "mistral.ai", "cohere.com", "bfl.ai", "blackforestlabs.ai", "ideogram.ai",
+    "deepseek.com", "qwenlm.github.io", "minimax.io", "minimaxi.com",
+    "moonshot.cn", "kimi.com", "z.ai", "manus.im", "canva.com", "ollama.com",
+    "openrouter.ai", "lmarena.ai", "arena.ai", "x.ai", "apple.com",
+    "microsoft.com", "nvidia.com", "midjourney.com",
+}
+
+TRACKER_DOMAINS = {
+    "testingcatalog.com",
+    "simonwillison.net",
+}
+
+# 中英实体/主题映射：弥补纯中文成稿标题与英文 RSS 条目之间的模糊匹配断层
+BILINGUAL_ALIASES: dict[str, tuple[str, ...]] = {
+    "阿里": ("alibaba", "qwen"),
+    "通义": ("qwen", "alibaba"),
+    "千问": ("qwen",),
+    "谷歌": ("google",),
+    "苹果": ("apple",),
+    "微软": ("microsoft",),
+    "英伟达": ("nvidia",),
+    "黄仁勋": ("jensen", "huang", "nvidia"),
+    "特斯拉": ("tesla",),
+    "三星": ("samsung",),
+    "腾讯": ("tencent", "hunyuan"),
+    "快手": ("kuaishou", "kling"),
+    "字节": ("bytedance",),
+    "小米": ("xiaomi", "mimo"),
+    "智谱": ("zhipu", "glm"),
+    "英国": ("uk", "britain", "british"),
+    "上诉法院": ("court", "appeal", "ruling", "rules"),
+    "法院": ("court", "ruling", "rules"),
+    "版权": ("copyright", "copyrighted", "infringing"),
+    "侵权": ("infringing", "copyright"),
+    "众议院": ("house", "bill", "bills", "congress"),
+    "国会": ("congress", "house", "senate"),
+    "法案": ("bill", "bills", "act"),
+    "监管": ("oversight", "regulation"),
+    "开源权重": ("open-weight", "weights"),
+    "瑞士再保险": ("swiss",),
+    "智能眼镜": ("glasses", "eyewear"),
+    "机器人": ("robotics", "robot"),
+    "大脑": ("brain",),
+    "语音": ("voice", "speech", "transcribe", "audio"),
+    "视频": ("video",),
+    "扩散": ("diffusion",),
+    "网络安全": ("cyber", "cybersecurity", "security"),
+    "超级智能": ("superintelligence",),
+    "风险报告": ("risk", "report"),
+    "更新日志": ("changelog",),
+}
+
+ITEM_HINT_KEY_RE = re.compile(
+    r"(?i)\b(src|url|page|tweet|x|img|images?|media|highlight)\s*:\s*"
+)
 
 DOT_PREFIX_RE = re.compile(r"^([🟢🟡🟠🟣💬])\s*(?:[^\s：:]+[：:]\s*)?")
 
@@ -125,7 +198,7 @@ def resolve_article_path(target: str) -> Path:
         cand = p / "article.md"
         if cand.is_file():
             return cand.resolve()
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", target.strip()):
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}(?:-[A-Za-z0-9_]+)?", target.strip()):
         cand = OUTPUT_DIR / target.strip() / "article.md"
         if cand.is_file():
             return cand.resolve()
@@ -140,99 +213,47 @@ def infer_date_from_path(article_path: Path) -> str:
     return dt.date.today().isoformat()
 
 
-def load_network_settings(config_path: Path, cli_proxy: str | None, cli_timeout: int | None = None) -> tuple[str, int, str, int]:
-    proxy = ""
-    timeout = 12
+def load_network_settings(
+    config_path: Path,
+    cli_proxy: str | None,
+    cli_timeout: int | None = None,
+    cli_retries: int | None = None,
+    no_proxy: bool = False,
+) -> tuple[str, int, str, int]:
+    timeout = 20
     ua = (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     )
-    retries = 1
-    if config_path.is_file():
+    retries = 2
+    st = load_merged_settings(config_path)
+    if st.get("timeout_seconds"):
         try:
-            cfg = json.loads(config_path.read_text(encoding="utf-8"))
-            st = cfg.get("settings") or {}
-            proxy = str(st.get("proxy") or "").strip()
+            timeout = max(5, int(st["timeout_seconds"]))
+        except Exception:
+            pass
+    if st.get("retries") is not None:
+        try:
+            retries = max(0, int(st["retries"]))
         except Exception:
             pass
     if cli_timeout is not None and cli_timeout > 0:
         timeout = int(cli_timeout)
-    if cli_proxy is not None:
-        proxy = cli_proxy.strip()
-    elif not proxy:
-        proxy = (os.environ.get("HTTPS_PROXY") or os.environ.get("HTTP_PROXY") or "").strip()
+    if cli_retries is not None and cli_retries >= 0:
+        retries = int(cli_retries)
+    proxy = resolve_proxy(
+        cli_proxy=cli_proxy,
+        settings=st,
+        config_path=config_path,
+        no_proxy=no_proxy,
+    )
     return proxy, timeout, ua, retries
-
-
-def build_ssl_context() -> ssl.SSLContext:
-    ctx = ssl.create_default_context()
-    if hasattr(ssl, "OP_IGNORE_UNEXPECTED_EOF"):
-        ctx.options |= ssl.OP_IGNORE_UNEXPECTED_EOF
-    return ctx
-
-
-def build_opener(proxy: str) -> urllib.request.OpenerDirector:
-    handlers: list[urllib.request.BaseHandler] = [
-        urllib.request.HTTPSHandler(context=build_ssl_context())
-    ]
-    if proxy:
-        handlers.append(urllib.request.ProxyHandler({"http": proxy, "https": proxy}))
-    return urllib.request.build_opener(*handlers)
-
-
-def host_of(url: str) -> str:
-    try:
-        h = (urllib.parse.urlsplit(url).netloc or "").lower()
-        return h[4:] if h.startswith("www.") else h
-    except Exception:
-        return ""
 
 
 def domain_in(host: str, domain_set: set[str]) -> bool:
     if not host:
         return False
     return any(host == d or host.endswith("." + d) for d in domain_set)
-
-
-def normalize_image_url(raw_url: str, base_url: str = "") -> str:
-    u = html.unescape((raw_url or "").strip()).rstrip(".,;:")
-    if not u:
-        return ""
-    if u.startswith("//"):
-        u = "https:" + u
-    elif base_url and not re.match(r"^https?://", u, re.IGNORECASE):
-        u = urllib.parse.urljoin(base_url, u)
-    if not re.match(r"^https?://", u, re.IGNORECASE):
-        return ""
-    if SKIP_IMAGE_RE.search(u):
-        return ""
-    try:
-        parsed = urllib.parse.urlsplit(u)
-        if parsed.netloc.lower() == "pbs.twimg.com" and parsed.path.startswith("/media/"):
-            qs = dict(urllib.parse.parse_qsl(parsed.query, keep_blank_values=False))
-            if qs.get("name") in (None, "", "small", "medium", "thumb", "360x360", "240x240", "120x120"):
-                qs["name"] = "large"
-            u = urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path, urllib.parse.urlencode(qs), ""))
-    except Exception:
-        pass
-    return u
-
-
-def dedupe_urls(urls: list[str], limit: int = 8) -> list[str]:
-    seen: set[str] = set()
-    out: list[str] = []
-    for raw in urls:
-        norm = normalize_image_url(raw)
-        if not norm:
-            continue
-        key = norm.split("#", 1)[0]
-        if key in seen:
-            continue
-        seen.add(key)
-        out.append(norm)
-        if len(out) >= limit:
-            break
-    return out
 
 
 def strip_comment_blocks(md_text: str) -> str:
@@ -276,6 +297,91 @@ def extract_handles(text: str) -> set[str]:
     return {h.lower() for h in re.findall(r"@[A-Za-z0-9_]{2,30}", text or "")}
 
 
+def url_priority_tier(url: str) -> int:
+    """按 SKILL.md 图片来源优先级分档：1 官方/一手推文图 > 2 追踪源/常规开放站点 > 3 第三方垂直媒体兜底 > 4 付费墙。"""
+    h = host_of(url)
+    if not h:
+        return 4
+    if h == "pbs.twimg.com" or domain_in(h, OFFICIAL_SOURCE_DOMAINS):
+        return 1
+    if domain_in(h, TRACKER_DOMAINS):
+        return 2
+    if domain_in(h, THIRD_PARTY_MEDIA_DOMAINS):
+        return 3
+    if domain_in(h, PAYWALL_DOMAINS):
+        return 4
+    return 2
+
+
+def sort_urls_by_priority(urls: list[str], limit: int = 8) -> list[str]:
+    deduped = dedupe_urls(urls, limit=max(limit * 2, 12))
+    ordered = sorted(enumerate(deduped), key=lambda pair: (url_priority_tier(pair[1]), pair[0]))
+    return [u for _, u in ordered][:limit]
+
+
+def extract_bilingual_tokens(text: str) -> set[str]:
+    out: set[str] = set()
+    if not text:
+        return out
+    for cn_key, en_vals in BILINGUAL_ALIASES.items():
+        if cn_key in text:
+            out.update(en_vals)
+    return out
+
+
+def parse_item_comment_hints(comment_line: str) -> dict[str, Any]:
+    """解析成稿 ### 下方的隐形 HTML 注释来源锚点，如：
+    <!-- src: https://... | tweet: https://x.com/... | img: https://... | media: highlight -->
+    """
+    m_wrap = re.match(r"^<!--(.*)-->$", comment_line.strip(), flags=re.DOTALL)
+    if not m_wrap:
+        return {}
+    inner = m_wrap.group(1).strip()
+    matches = list(ITEM_HINT_KEY_RE.finditer(inner))
+    if not matches:
+        return {}
+
+    page_urls: list[str] = []
+    tweet_urls: list[str] = []
+    image_urls: list[str] = []
+    highlight: bool | None = None
+
+    for idx, m in enumerate(matches):
+        key = m.group(1).lower()
+        val_start = m.end()
+        val_end = matches[idx + 1].start() if idx + 1 < len(matches) else len(inner)
+        val = inner[val_start:val_end].strip().strip("|;").strip()
+        if not val:
+            continue
+
+        if key in ("media", "highlight"):
+            low = val.lower().split()[0]
+            if low in ("highlight", "true", "yes", "1", "on", "star"):
+                highlight = True
+            elif low in ("skip", "false", "no", "0", "off", "none"):
+                highlight = False
+            continue
+
+        urls = [u.rstrip(".,;:|") for u in re.findall(r"https?://[^\s,，、|;<>\"']+", val)]
+        for u in urls:
+            h = host_of(u)
+            if key in ("img", "image", "images") or h == "pbs.twimg.com":
+                image_urls.append(u)
+            elif key in ("tweet", "x") or ((h in ("x.com", "twitter.com") or h.endswith(".x.com")) and "/status/" in u):
+                if u not in tweet_urls:
+                    tweet_urls.append(u)
+            else:
+                if u not in page_urls:
+                    page_urls.append(u)
+
+    return {
+        "page_urls": page_urls,
+        "tweet_urls": tweet_urls,
+        "image_urls": dedupe_urls(image_urls, limit=8),
+        "highlight": highlight,
+    }
+
+
 def clean_heading_title(raw: str) -> tuple[str, str]:
     s = raw.strip()
     dot = ""
@@ -289,7 +395,7 @@ def clean_heading_title(raw: str) -> tuple[str, str]:
 
 
 def parse_article_items(md_text: str) -> tuple[list[str], list[dict[str, Any]]]:
-    """按最终成稿顺序解析所有 ### 条目，同时提取 ## 重点速览 bullet 供自动标星。"""
+    """按最终成稿顺序解析所有 ### 条目，同时提取 ## 重点速览 bullet 与隐形来源注释。"""
     cleaned = strip_comment_blocks(md_text).replace("\r\n", "\n").replace("\r", "\n")
     lines = cleaned.split("\n")
 
@@ -297,6 +403,7 @@ def parse_article_items(md_text: str) -> tuple[list[str], list[dict[str, Any]]]:
     items: list[dict[str, Any]] = []
     current_section = ""
     in_highlights = False
+    in_code = False
     cur_item: dict[str, Any] | None = None
 
     def flush_item() -> None:
@@ -308,7 +415,20 @@ def parse_article_items(md_text: str) -> tuple[list[str], list[dict[str, Any]]]:
 
     for line in lines:
         stripped = line.strip()
+        if stripped.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
         if stripped.startswith("<!--") and stripped.endswith("-->"):
+            if cur_item is not None:
+                hints = parse_item_comment_hints(stripped)
+                if hints:
+                    cur_item["hint_page_urls"].extend(hints.get("page_urls") or [])
+                    cur_item["hint_tweet_urls"].extend(hints.get("tweet_urls") or [])
+                    cur_item["hint_image_urls"].extend(hints.get("image_urls") or [])
+                    if hints.get("highlight") is not None:
+                        cur_item["hint_highlight"] = hints["highlight"]
             continue
         m2 = re.match(r"^##\s+(.+)$", stripped)
         if m2:
@@ -329,6 +449,10 @@ def parse_article_items(md_text: str) -> tuple[list[str], list[dict[str, Any]]]:
                 "section": current_section,
                 "dot": dot,
                 "title": title,
+                "hint_page_urls": [],
+                "hint_tweet_urls": [],
+                "hint_image_urls": [],
+                "hint_highlight": None,
                 "_lines": [],
             }
             continue
@@ -354,6 +478,11 @@ def parse_article_items(md_text: str) -> tuple[list[str], list[dict[str, Any]]]:
                 best_idx = i
         if best_idx >= 0 and best_score >= 4.5:
             items[best_idx]["highlight"] = True
+
+    # 若正文隐形注释显式指定了 media: highlight / skip，优先生效
+    for it in items:
+        if it.get("hint_highlight") is not None:
+            it["highlight"] = bool(it["hint_highlight"])
 
     return highlights, items
 
@@ -417,17 +546,75 @@ def load_raw_candidates(raw_path: Path) -> list[dict[str, Any]]:
     return candidates
 
 
+def lookup_candidates_by_hint_urls(
+    hint_page_urls: list[str],
+    hint_tweet_urls: list[str],
+    hint_image_urls: list[str],
+    candidates: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """根据成稿隐形注释里的精确 URL / 推文 ID 反查 raw.json，直接继承预提取的配图与来源名。"""
+    norm_pages = {u.rstrip("/").lower() for u in hint_page_urls if u}
+    tweet_ids = {tid for tid in (extract_tweet_status_id(u) for u in hint_tweet_urls) if tid}
+
+    matched_imgs: list[str] = list(hint_image_urls)
+    matched_names: list[str] = []
+    extra_pages: list[str] = list(hint_page_urls)
+    extra_tweets: list[str] = list(hint_tweet_urls)
+
+    for cand in candidates:
+        c_urls = cand.get("urls") or []
+        hit = False
+        for cu in c_urls:
+            if cu.rstrip("/").lower() in norm_pages:
+                hit = True
+                break
+            ctid = extract_tweet_status_id(cu)
+            if ctid and ctid in tweet_ids:
+                hit = True
+                break
+        if not hit:
+            continue
+        if cand.get("source_name") and cand["source_name"] not in matched_names:
+            matched_names.append(cand["source_name"])
+        matched_imgs.extend(cand.get("image_urls") or [])
+        for cu in c_urls:
+            h = host_of(cu)
+            if (h in ("x.com", "twitter.com") or h.endswith(".x.com")) and "/status/" in cu:
+                if cu not in extra_tweets:
+                    extra_tweets.append(cu)
+            elif h == "pbs.twimg.com":
+                matched_imgs.append(cu)
+            elif h and not domain_in(h, {"news.ycombinator.com", "techmeme.com", "t.co"}):
+                if cu not in extra_pages:
+                    extra_pages.append(cu)
+
+    sorted_pages = sort_urls_by_priority(extra_pages, limit=4)
+    return {
+        "page_url": sorted_pages[0] if sorted_pages else "",
+        "tweet_url": extra_tweets[0] if extra_tweets else "",
+        "image_urls": sort_urls_by_priority(matched_imgs, limit=6),
+        "matched_sources": matched_names[:4] or ["article-comment-anchor"],
+    }
+
+
 def match_candidate_sources(item: dict[str, Any], candidates: list[dict[str, Any]]) -> dict[str, Any]:
-    """为单条成稿消息从 raw.json 中匹配最佳原文链接、推文链接与候选图片 URL。"""
+    """为单条成稿消息从 raw.json 中匹配最佳原文链接、推文链接与候选图片 URL。
+    优先级：1. 成稿隐形 HTML 注释精确锚定 > 2. raw.json 中英双语增强匹配，且结果按来源档位排序。
+    """
+    hint_pages = list(item.get("hint_page_urls") or [])
+    hint_tweets = list(item.get("hint_tweet_urls") or [])
+    hint_imgs = list(item.get("hint_image_urls") or [])
+    if hint_pages or hint_tweets or hint_imgs:
+        return lookup_candidates_by_hint_urls(hint_pages, hint_tweets, hint_imgs, candidates)
+
     if not candidates:
         return {"page_url": "", "tweet_url": "", "image_urls": [], "matched_sources": []}
 
     title_text = f"{item['section']} {item['title']}"
     full_text = f"{title_text} {item.get('body', '')[:320]}"
-    title_ascii = extract_ascii_tokens(title_text)
-    full_ascii = extract_ascii_tokens(full_text)
+    title_ascii = extract_ascii_tokens(title_text) | extract_bilingual_tokens(title_text)
+    full_ascii = extract_ascii_tokens(full_text) | extract_bilingual_tokens(full_text)
     title_cjk = extract_cjk_ngrams(title_text, 2)
-    handles = extract_handles(full_text)
 
     # 提取数字特征（如 1800, 265, 500, 1.26, 11 等）
     nums = {n for n in re.findall(r"\b\d+(?:\.\d+)?\b", title_text) if len(n) >= 2}
@@ -438,13 +625,11 @@ def match_candidate_sources(item: dict[str, Any], candidates: list[dict[str, Any
         ctext = cand["text"]
         c_ascii = extract_ascii_tokens(ctext)
         c_cjk = extract_cjk_ngrams(ctext, 2)
-        c_handles = extract_handles(ctext)
 
         score = 0.0
         score += len(title_ascii & c_ascii) * 4.0
         score += len((full_ascii - title_ascii) & c_ascii) * 1.5
         score += len(title_cjk & c_cjk) * 1.1
-        score += len(handles & c_handles) * 2.5
 
         c_nums = set(re.findall(r"\b\d+(?:\.\d+)?\b", ctext))
         score += len(nums & c_nums) * 1.5
@@ -469,20 +654,19 @@ def match_candidate_sources(item: dict[str, Any], candidates: list[dict[str, Any
     scored_auto.sort(key=lambda x: x[0], reverse=True)
     scored_inbox.sort(key=lambda x: x[0], reverse=True)
 
-    # 分别从 auto（英文 RSS/博客）与 inbox（中文 X 汇总）择优，防止中文高分挤掉英文官博链接
+    # 优先收纳 inbox（一手 X 推文原图）再补充 auto（官博/媒体），避免第三方媒体自绘插画抢占官方推文图首位
     chosen: list[dict[str, Any]] = []
-    if scored_auto:
-        best_a = scored_auto[0][0]
-        chosen.extend(c for s, c in scored_auto[:2] if s >= max(5.0, best_a * 0.72))
     if scored_inbox:
         best_i = scored_inbox[0][0]
         chosen.extend(c for s, c in scored_inbox[:2] if s >= max(5.5, best_i * 0.72))
+    if scored_auto:
+        best_a = scored_auto[0][0]
+        chosen.extend(c for s, c in scored_auto[:2] if s >= max(5.0, best_a * 0.72))
 
     if not chosen:
         return {"page_url": "", "tweet_url": "", "image_urls": [], "matched_sources": []}
 
-    page_urls_open: list[str] = []
-    page_urls_paywall: list[str] = []
+    page_urls_all: list[str] = []
     tweet_urls: list[str] = []
     img_urls: list[str] = []
     matched_names: list[str] = []
@@ -490,7 +674,6 @@ def match_candidate_sources(item: dict[str, Any], candidates: list[dict[str, Any
     for c in chosen:
         if c["source_name"] and c["source_name"] not in matched_names:
             matched_names.append(c["source_name"])
-        # 仅当 inbox 只有单条或高置信度匹配时才直接采纳其全部 image_urls
         img_urls.extend(c.get("image_urls") or [])
         for u in c.get("urls") or []:
             h = host_of(u)
@@ -503,19 +686,17 @@ def match_candidate_sources(item: dict[str, Any], candidates: list[dict[str, Any
                 img_urls.append(u)
             elif domain_in(h, {"news.ycombinator.com", "techmeme.com", "t.co"}):
                 continue
-            elif domain_in(h, PAYWALL_DOMAINS):
-                if u not in page_urls_paywall:
-                    page_urls_paywall.append(u)
             else:
-                if u not in page_urls_open:
-                    page_urls_open.append(u)
+                if u not in page_urls_all:
+                    page_urls_all.append(u)
 
-    page_url = page_urls_open[0] if page_urls_open else (page_urls_paywall[0] if page_urls_paywall else "")
+    sorted_pages = sort_urls_by_priority(page_urls_all, limit=4)
+    page_url = sorted_pages[0] if sorted_pages else ""
     tweet_url = tweet_urls[0] if tweet_urls else ""
     return {
         "page_url": page_url,
         "tweet_url": tweet_url,
-        "image_urls": dedupe_urls(img_urls, limit=6),
+        "image_urls": sort_urls_by_priority(img_urls, limit=6),
         "matched_sources": matched_names[:4],
     }
 
@@ -525,13 +706,47 @@ def norm_title_key(title: str) -> str:
     return s
 
 
+def _rename_code_prefix(filename: str, old_code: str, new_code: str) -> str:
+    m = re.match(rf"^{re.escape(old_code)}-(.+)$", filename)
+    if m:
+        return f"{new_code}-{m.group(1)}"
+    return filename
+
+
+def _apply_safe_reindex_renames(images_dir: Path, rename_ops: list[tuple[str, str]]) -> int:
+    """两阶段安全重命名：先统一挪到临时名，再落到目标编号，彻底避免 04↔05 或 05→04 连锁覆盖。"""
+    valid_ops = [
+        (old_name, new_name)
+        for old_name, new_name in rename_ops
+        if old_name != new_name and (images_dir / old_name).is_file()
+    ]
+    if not valid_ops:
+        return 0
+
+    staged: list[tuple[Path, Path]] = []
+    for idx, (old_name, new_name) in enumerate(valid_ops):
+        src = images_dir / old_name
+        tmp = images_dir / f".__reindex_{idx}_{old_name}"
+        src.rename(tmp)
+        staged.append((tmp, images_dir / new_name))
+
+    for tmp, dst in staged:
+        if dst.exists():
+            dst.unlink()
+        tmp.rename(dst)
+    return len(staged)
+
+
 def init_manifest(article_path: Path, force: bool = False) -> Path:
     day_dir = article_path.parent
     manifest_path = day_dir / "media_manifest.json"
     raw_path = day_dir / "raw.json"
+    images_dir = day_dir / "images"
     date_str = infer_date_from_path(article_path)
 
     existing_by_title: dict[str, dict[str, Any]] = {}
+    existing_by_tweet: dict[str, dict[str, Any]] = {}
+    existing_by_page: dict[str, dict[str, Any]] = {}
     if manifest_path.is_file() and not force:
         try:
             old = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -539,6 +754,12 @@ def init_manifest(article_path: Path, force: bool = False) -> Path:
                 key = norm_title_key(old_it.get("title") or "")
                 if key:
                     existing_by_title[key] = old_it
+                tid = extract_tweet_status_id(old_it.get("tweet_url") or "")
+                if tid:
+                    existing_by_tweet[tid] = old_it
+                pu = (old_it.get("page_url") or "").rstrip("/").lower()
+                if pu:
+                    existing_by_page[pu] = old_it
         except Exception:
             pass
 
@@ -547,21 +768,60 @@ def init_manifest(article_path: Path, force: bool = False) -> Path:
     candidates = load_raw_candidates(raw_path)
 
     manifest_items: list[dict[str, Any]] = []
+    rename_ops: list[tuple[str, str]] = []
+    used_prev_ids: set[int] = set()
+
     for it in parsed_items:
+        matched = match_candidate_sources(it, candidates)
         key = norm_title_key(it["title"])
         prev = existing_by_title.get(key)
-        matched = match_candidate_sources(it, candidates)
+        if prev is None:
+            tid = extract_tweet_status_id(matched.get("tweet_url") or "")
+            if tid and tid in existing_by_tweet:
+                prev = existing_by_tweet[tid]
+        if prev is None:
+            pu = (matched.get("page_url") or "").rstrip("/").lower()
+            if pu and pu in existing_by_page:
+                prev = existing_by_page[pu]
+        if prev is not None and id(prev) in used_prev_ids:
+            prev = None
+        if prev is not None:
+            used_prev_ids.add(id(prev))
 
+        has_explicit_hint = bool(it.get("hint_page_urls") or it.get("hint_tweet_urls") or it.get("hint_image_urls"))
         if prev:
-            page_url = prev.get("page_url") or matched["page_url"]
-            tweet_url = prev.get("tweet_url") or matched["tweet_url"]
-            image_urls = dedupe_urls(list(prev.get("image_urls") or []) + matched["image_urls"], limit=6)
-            highlight = bool(prev.get("highlight", it["highlight"]))
+            old_code = str(prev.get("code") or "")
+            new_code = it["code"]
+            page_url = (matched["page_url"] or prev.get("page_url") or "") if has_explicit_hint else (prev.get("page_url") or matched["page_url"])
+            tweet_url = (matched["tweet_url"] or prev.get("tweet_url") or "") if has_explicit_hint else (prev.get("tweet_url") or matched["tweet_url"])
+            image_urls = sort_urls_by_priority(
+                (matched["image_urls"] + list(prev.get("image_urls") or []))
+                if has_explicit_hint
+                else (list(prev.get("image_urls") or []) + matched["image_urls"]),
+                limit=6,
+            )
+            highlight = (
+                bool(it["hint_highlight"])
+                if it.get("hint_highlight") is not None
+                else bool(prev.get("highlight", it["highlight"]))
+            )
             screenshot_target = prev.get("screenshot_target") or (
                 (tweet_url or page_url) if highlight else ""
             )
-            downloaded = list(prev.get("downloaded") or [])
-            screenshots = list(prev.get("screenshots") or [])
+            downloaded = [dict(d) for d in (prev.get("downloaded") or [])]
+            screenshots = [dict(s) for s in (prev.get("screenshots") or [])]
+
+            # 当文章增删/重排导致编号改变时，同步规划本地文件重命名与清单路径更新，防止图文错位
+            if old_code and old_code != new_code:
+                for entry in downloaded + screenshots:
+                    old_fn = str(entry.get("file") or "")
+                    if not old_fn:
+                        continue
+                    new_fn = _rename_code_prefix(old_fn, old_code, new_code)
+                    if new_fn != old_fn:
+                        rename_ops.append((old_fn, new_fn))
+                        entry["file"] = new_fn
+
             status = prev.get("status") or "pending"
             note = prev.get("note") or ""
         else:
@@ -593,6 +853,20 @@ def init_manifest(article_path: Path, force: bool = False) -> Path:
             "note": note,
         })
 
+    reindexed_files = 0
+    if rename_ops and images_dir.is_dir():
+        reindexed_files = _apply_safe_reindex_renames(images_dir, rename_ops)
+
+    # 若 images/ 已存在，顺手清理已删除的失效文件记录
+    if images_dir.is_dir():
+        for mi in manifest_items:
+            mi["downloaded"] = [
+                d for d in mi["downloaded"] if d.get("file") and (images_dir / d["file"]).is_file()
+            ]
+            mi["screenshots"] = [
+                s for s in mi["screenshots"] if s.get("file") and (images_dir / s["file"]).is_file()
+            ]
+
     payload = {
         "date": date_str,
         "article": article_path.name,
@@ -604,6 +878,9 @@ def init_manifest(article_path: Path, force: bool = False) -> Path:
         "items": manifest_items,
     }
     manifest_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if reindexed_files > 0:
+        write_index_markdown(manifest_path, images_dir)
+        print(f"检测到成稿编号变动，已安全重命名 {reindexed_files} 个本地配图/截图并同步更新 INDEX.md。", flush=True)
     return manifest_path
 
 
@@ -779,78 +1056,32 @@ def probe_image_size(data: bytes) -> tuple[int | None, int | None]:
         return None, None
 
 
-def download_item_images(
+def _download_candidate_batch(
+    opener: urllib.request.OpenerDirector,
+    urls: list[str],
     item: dict[str, Any],
     images_dir: Path,
-    proxy: str,
     timeout: int,
     user_agent: str,
     retries: int,
     max_per_item: int,
-    fetch_og: bool,
-    force: bool,
-) -> dict[str, Any]:
-    opener = build_opener(proxy)
+    source_kind: str,
+    include_media_fallback: bool = False,
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """按来源档位依次下载候选原图；已成功拿到官方/一手图（tier <= 2）时不再混入第三方媒体插画（tier >= 3）。"""
     code = item["code"]
-
-    # 若非 force 且已有本地原图文件存在，跳过重复下载
-    existing_valid = [
-        d for d in (item.get("downloaded") or [])
-        if d.get("file") and (images_dir / d["file"]).is_file()
-    ]
-    if existing_valid and not force:
-        item["downloaded"] = existing_valid
-        item["status"] = "ok"
-        return item
-
-    urls_to_try = dedupe_urls(list(item.get("image_urls") or []), limit=max_per_item * 2)
-    source_kind = "direct"
-    og_note = ""
-
-    if not urls_to_try and fetch_og and item.get("page_url"):
-        og_imgs, og_status = extract_og_images(opener, item["page_url"], timeout, user_agent)
-        if og_imgs:
-            urls_to_try = og_imgs
-            source_kind = "og:image"
-        else:
-            og_note = og_status
-
-    if not urls_to_try:
-        if item.get("screenshots"):
-            item["status"] = "ok_shot_only"
-        elif og_note.startswith("skipped_paywall"):
-            item["status"] = "skipped_paywall"
-            item["note"] = "付费墙媒体已跳过"
-        elif og_note.startswith("skipped_blocked"):
-            item["status"] = "skipped_blocked"
-            item["note"] = f"页面访问受限已跳过（{og_note}）"
-        elif item.get("tweet_url") and not item.get("page_url"):
-            item["status"] = "need_browser"
-            item["note"] = "纯 X 推文无记录附图，如需配图可用内置浏览器截图"
-        elif not item.get("page_url") and not item.get("tweet_url"):
-            item["status"] = "no_source_url"
-            item["note"] = "未匹配到原文链接，可在 media_manifest.json 手动补充"
-        else:
-            item["status"] = "no_media"
-            item["note"] = og_note or "未发现可用配图"
-        return item
-
-    # 清理旧的同编号原图（仅 force 时）
-    if force:
-        for old_p in images_dir.glob(f"{code}-[0-9]*.*"):
-            try:
-                old_p.unlink()
-            except OSError:
-                pass
-
     saved: list[dict[str, Any]] = []
     seen_hashes: set[str] = set()
     errors: list[str] = []
     seq = 1
+    got_tier1 = False
 
-    for img_url in urls_to_try:
+    for img_url in urls:
         if len(saved) >= max_per_item:
             break
+        tier = url_priority_tier(img_url)
+        if got_tier1 and tier >= 2 and not include_media_fallback:
+            continue
         referer = item.get("page_url") or ""
         if host_of(img_url) == "pbs.twimg.com":
             referer = "https://x.com/"
@@ -898,23 +1129,125 @@ def download_item_images(
             "file": fname,
             "url": img_url,
             "kind": source_kind,
+            "tier": tier,
             "bytes": len(data),
             "width": w,
             "height": h,
             "sha256": digest,
         })
+        if tier == 1:
+            got_tier1 = True
         seq += 1
+
+    return saved, errors
+
+
+def download_item_images(
+    item: dict[str, Any],
+    images_dir: Path,
+    proxy: str,
+    timeout: int,
+    user_agent: str,
+    retries: int,
+    max_per_item: int,
+    fetch_og: bool,
+    force: bool,
+    include_media_fallback: bool = False,
+) -> dict[str, Any]:
+    opener = build_opener(proxy)
+    code = item["code"]
+
+    # 若非 force 且已有本地原图文件存在，跳过重复下载
+    existing_valid = [
+        d for d in (item.get("downloaded") or [])
+        if d.get("file") and (images_dir / d["file"]).is_file()
+    ]
+    if existing_valid and not force:
+        item["downloaded"] = existing_valid
+        item["status"] = "ok"
+        return item
+
+    # 清理旧的同编号原图（仅 force 时）
+    if force:
+        for old_p in images_dir.glob(f"{code}-[0-9]*.*"):
+            try:
+                old_p.unlink()
+            except OSError:
+                pass
+
+    urls_to_try = sort_urls_by_priority(list(item.get("image_urls") or []), limit=max_per_item * 2)
+    saved: list[dict[str, Any]] = []
+    errors: list[str] = []
+    source_kind = "direct"
+    og_note = ""
+
+    if urls_to_try:
+        saved, errors = _download_candidate_batch(
+            opener=opener,
+            urls=urls_to_try,
+            item=item,
+            images_dir=images_dir,
+            timeout=timeout,
+            user_agent=user_agent,
+            retries=retries,
+            max_per_item=max_per_item,
+            source_kind="direct",
+            include_media_fallback=include_media_fallback,
+        )
+
+    # 若原图候选为空，或原图全部下载失败/过小，自动回退尝试公开网页 og:image 兜底
+    if not saved and fetch_og and item.get("page_url"):
+        og_imgs, og_status = extract_og_images(opener, item["page_url"], timeout, user_agent)
+        if og_imgs:
+            og_saved, og_errors = _download_candidate_batch(
+                opener=opener,
+                urls=sort_urls_by_priority(og_imgs, limit=max_per_item),
+                item=item,
+                images_dir=images_dir,
+                timeout=timeout,
+                user_agent=user_agent,
+                retries=retries,
+                max_per_item=max_per_item,
+                source_kind="og:image",
+                include_media_fallback=True,
+            )
+            if og_saved:
+                saved = og_saved
+                source_kind = "og:image"
+                errors.extend(og_errors)
+            else:
+                errors.extend(og_errors)
+                og_note = og_status
+        else:
+            og_note = og_status
 
     item["downloaded"] = saved
     if saved:
         item["status"] = "ok"
         item["note"] = f"{source_kind}" + (f"（另有 {len(errors)} 张跳过）" if errors else "")
-    elif item.get("screenshots"):
+        return item
+
+    if item.get("screenshots"):
         item["status"] = "ok_shot_only"
-        item["note"] = f"原图跳过（{', '.join(errors[:2])}）"
+        item["note"] = f"原图跳过（{', '.join(errors[:2])}）" if errors else "仅截图"
+    elif not urls_to_try and og_note.startswith("skipped_paywall"):
+        item["status"] = "skipped_paywall"
+        item["note"] = "付费墙媒体已跳过"
+    elif not urls_to_try and og_note.startswith("skipped_blocked"):
+        item["status"] = "skipped_blocked"
+        item["note"] = f"页面访问受限已跳过（{og_note}）"
+    elif not urls_to_try and item.get("tweet_url") and not item.get("page_url"):
+        item["status"] = "need_browser"
+        item["note"] = "纯 X 推文无记录附图，如需配图可用内置浏览器截图"
+    elif not urls_to_try and not item.get("page_url") and not item.get("tweet_url"):
+        item["status"] = "no_source_url"
+        item["note"] = "未匹配到原文链接，可在 article.md 加隐形来源注释或手动补充 media_manifest.json"
+    elif errors:
+        item["status"] = "skipped_too_small" if all(e.startswith("too_small") for e in errors) else "download_failed"
+        item["note"] = ", ".join(errors[:3])
     else:
-        item["status"] = "skipped_too_small" if (errors and all(e.startswith("too_small") for e in errors)) else "download_failed"
-        item["note"] = ", ".join(errors[:3]) if errors else "下载失败"
+        item["status"] = "no_media"
+        item["note"] = og_note or "未发现可用配图"
     return item
 
 
@@ -1140,9 +1473,12 @@ def main() -> int:
     parser.add_argument("--items", default=None, help="仅下载指定编号，如 1,2,4-6（自动忽略 highlight 限制）")
     parser.add_argument("--max-per-item", type=int, default=3, help="单条最多下载原图张数（默认 3）")
     parser.add_argument("--no-og", action="store_true", help="关闭公开网页 og:image 自动补抓")
+    parser.add_argument("--include-media-fallback", action="store_true", help="已拿到官方/一手图时仍同时下载第三方媒体配图")
     parser.add_argument("--workers", type=int, default=4, help="并发下载线程数（默认 4）")
-    parser.add_argument("--timeout", type=int, default=12, help="单次请求超时秒数（默认 12）")
-    parser.add_argument("--proxy", default=None, help="覆盖代理地址（默认读取 config/sources.json）")
+    parser.add_argument("--timeout", type=int, default=None, help="单次请求超时秒数（默认读取 config/sources.json）")
+    parser.add_argument("--retries", type=int, default=None, help="网络失败重试次数（默认读取 config/sources.json）")
+    parser.add_argument("--proxy", default=None, help="覆盖代理地址（优先级最高，传 none 显式直连）")
+    parser.add_argument("--no-proxy", action="store_true", help="强制禁用代理直连")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="sources.json 路径")
     parser.add_argument("--force", action="store_true", help="强制覆盖已有清单映射/已下载图片/同名截图")
     parser.add_argument(
@@ -1197,7 +1533,9 @@ def main() -> int:
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
         items = data.get("items") or []
         images_dir.mkdir(parents=True, exist_ok=True)
-        proxy, timeout, ua, retries = load_network_settings(args.config, args.proxy, args.timeout)
+        proxy, timeout, ua, retries = load_network_settings(
+            args.config, args.proxy, args.timeout, args.retries, no_proxy=args.no_proxy
+        )
         item_filter = parse_item_filter(args.items)
 
         only_hl = (not args.all) and (item_filter is None)
@@ -1226,6 +1564,7 @@ def main() -> int:
                     max(1, args.max_per_item),
                     not args.no_og,
                     args.force,
+                    args.include_media_fallback,
                 )
                 for it in selected
             ]

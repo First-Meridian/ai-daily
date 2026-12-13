@@ -12,27 +12,31 @@
 ```text
 ai-daily/
 ├── config/
-│   ├── sources.json           # 自动抓取信源配置（含代理设置与 AI 关键词）
+│   ├── sources.json           # 自动抓取信源配置（含默认代理与 AI 关键词）
+│   ├── local.json             # （可选，已 gitignore）本地代理端口等个人覆盖配置
 │   └── x_watchlist.json       # X 核心账号分级表 + 你的 3 个 X List 链接位
 ├── assets/
 │   └── cover_template_mascot.png # 浅色瑞士网格 + 小鲸鱼女仆封面底图（预留 1:1 纯卡片安全间距）
 ├── scripts/
-│   ├── fetch.py               # 全网抓取 + 同日聚合 + SQLite 跨天去重 + 候选图片 URL 提取
-│   ├── fetch_media.py         # 混合模式配图下载与截图归档（按最终成稿顺序编号）
-│   ├── render_wechat.py       # Markdown -> 公众号内联样式 HTML（默认联动生成双尺寸封面）
+│   ├── common.py              # 公共底层工具（代理优先级、SSL、图片 URL 规范化）
+│   ├── fetch.py               # 全网抓取（单源不限条数）+ --plan 抓前规划 + 期次 draft/committed 去重 + X 分 List 水位
+│   ├── lint_article.py        # 确定性成稿规范质检（拦截 @handle/时区/套话/版面/贴图超字数）
+│   ├── fetch_media.py         # 混合模式配图下载与截图归档（支持隐形注释锚定与改序安全重编号）
+│   ├── render_wechat.py       # Markdown -> 公众号内联样式 HTML（含质检、标题摘要复制、封面预览与自动定稿提交）
 │   └── generate_cover.py      # 封面自动换日期脚本（1800×766 + 900×900，依赖 Pillow）
 ├── inbox/
 │   ├── TEMPLATE.md            # 手动线索模板
 │   ├── YYYY-MM-DD.md          # 你平时刷 X/群聊随手丢进来的猛料
 │   └── YYYY-MM-DD-x.md        # 浏览器读取 X List 自动写入的汇总
 ├── data/
-│   └── seen.db                # 运行 fetch.py 后自动生成的跨天去重库
+│   └── seen.db                # 运行 fetch.py 后自动生成的期次状态、已定稿去重、RSS 条件缓存与 X 分 List 水位库
 ├── output/
 │   └── YYYY-MM-DD/
 │       ├── raw.json           # 当日结构化原始素材
 │       ├── digest.md          # 合并 Inbox 后的分类素材简报
-│       ├── article.md         # 公众号 Markdown 成稿（含顶部元信息与 ≤1000 字口语版贴图文案）
-│       ├── article.html       # 浏览器打开即可一键复制正文与贴图文案的排版文件
+│       ├── article.md         # 公众号 Markdown 成稿（含顶部元信息、≤1000 字贴图文案与可选隐形来源注释）
+│       ├── article-numbered.md# 自动生成的带 [01]..[NN] 编号终稿（与 images/NN-* 一一对应）
+│       ├── article.html       # 浏览器打开即可一键复制标题/摘要/正文/贴图并预览封面的排版文件
 │       ├── media_manifest.json# 按成稿顺序编号的配图/截图来源清单
 │       ├── images/            # 按成稿编号命名的原图（01-1.jpg）与截图（01-tweet.png）及 INDEX.md
 │       ├── cover.png          # 自动生成的 1800×766（2.35:1）人物海报头图
@@ -40,6 +44,8 @@ ai-daily/
 └── .agents/skills/ai-daily-wechat/
     ├── SKILL.md               # 工作区专属 Skill（Antigravity 自动发现）
     └── references/
+        ├── triage-rules.md    # 8 条硬粗滤红线、T1~T6 择主合并与价值准入分流规范
+        ├── taste-examples.md  # 主编口味校准本（随用户拍板自动沉淀 Few-shot 正反例）
         ├── editorial-guide.md # 写作规范、可信度铁律、人话翻译、去 AI 味词表
         └── article-template.md# 标准公众号栏目模板
 ```
@@ -50,7 +56,7 @@ ai-daily/
 
 ### 1. 配置本地代理（如访问海外信源需要）
 
-在 [config/sources.json](config/sources.json) 的 `settings.proxy` 中填入你的本地代理地址（例如 `"http://127.0.0.1:7890"`），或在命令行加 `--proxy http://127.0.0.1:7890`（也自动识别系统环境变量 `HTTP_PROXY` / `HTTPS_PROXY`）。
+代理按 **`--no-proxy` / `--proxy` > 环境变量（`AI_DAILY_PROXY` / `HTTPS_PROXY` / `HTTP_PROXY`）> `config/local.json`（已 `.gitignore`，推荐填个人端口如 `{"proxy": "http://127.0.0.1:7890"}`）> [config/sources.json](config/sources.json) 默认值** 生效。
 
 然后一键体检所有信源连通性：
 
@@ -96,32 +102,45 @@ python scripts/fetch.py --check
 # 体检信源连通性（不写文件与去重库）
 python scripts/fetch.py --check
 
-# 创建今天的手记线索文件 inbox/YYYY-MM-DD.md
-python scripts/fetch.py --init-inbox
+# 抓前时间规划（零网络）：自动根据上期已定稿记录推荐期次、起止时间与各 X List 水位
+# 连续日更/同日加更衔接上期水位；断更 ≥1 天或首次运行默认「前一天 00:00 至现在」
+python scripts/fetch.py --plan
 
-# 正常抓取最近 36 小时（同一天可重复运行，不会吞掉当天条目）
-python scripts/fetch.py
+# 按确认后的期次与起点抓取（单源不限条数；同日加更用 --edition 2026-12-14-2）
+python scripts/fetch.py --edition 2026-12-14 --since "2026-12-13 00:00"
 
-# 指定代理与时间窗口（例如最近 48 小时）
+# 查看近期期次状态（draft / committed），或手动提交/撤回定稿状态
+python scripts/fetch.py --list-editions
+python scripts/fetch.py --commit --edition 2026-12-14
+python scripts/fetch.py --uncommit --edition 2026-12-14
+
+# 创建本期手记线索文件 inbox/<edition_id>.md
+python scripts/fetch.py --init-inbox --edition 2026-12-14
+
+# 指定代理或强制直连，并自定义时间窗口（例如最近 48 小时）
 python scripts/fetch.py --proxy http://127.0.0.1:7890 --hours 48
+python scripts/fetch.py --no-proxy --dry-run
 
 # 仅演习，不写入 output 与 seen.db
 python scripts/fetch.py --dry-run
 
-# 刚往 inbox 补了新线索，跳过网络抓取直接重新合并 digest.md
-python scripts/fetch.py --only-inbox
+# 刚往 inbox 补了新线索，跳过网络抓取直接重新合并去重 digest.md
+python scripts/fetch.py --edition 2026-12-14 --only-inbox
+
+# 成稿自动化规范质检（--show-times 额外输出相对时间词复查清单）
+python scripts/lint_article.py output/2026-12-11/article.md --show-times
 
 # 按最终成稿顺序生成配图清单，默认仅下载高权重重点条目原图（指定编号用 --items 1,4；全量用 --all）
-python scripts/fetch_media.py output/2026-12-09/article.md --init --download
+python scripts/fetch_media.py output/2026-12-11/article.md --init --download
 
 # 将浏览器截取的重点推文/榜单截图按成稿编号归档为 01-tweet.png
-python scripts/fetch_media.py output/2026-12-09/article.md --import-shot 01 path/to/shot.png --tag tweet
+python scripts/fetch_media.py output/2026-12-11/article.md --import-shot 01 path/to/shot.png --tag tweet
 
-# 渲染公众号 HTML，同时自动生成带编号终稿 article-numbered.md 与当日 cover.png（2.35:1）/ cover-1x1.png（1:1）
-python scripts/render_wechat.py output/2026-12-09/article.md
+# 渲染公众号 HTML（先质检并生成双尺寸封面，内嵌封面预览、标题/摘要一键复制与带编号终稿）
+python scripts/render_wechat.py output/2026-12-11/article.md --strict-lint
 
 # 单独生成某天双尺寸封面图（跳过 1:1 加 --no-square）
-python scripts/generate_cover.py --date 2026-12-09
+python scripts/generate_cover.py --date 2026-12-11
 ```
 
 ---

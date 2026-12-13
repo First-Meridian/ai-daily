@@ -1,3 +1,6 @@
+# 本地私密/代理覆盖配置（不入库）
+config/local.json
+
 # 本地去重数据库、耗时日志与临时缓存
 data/*.db
 data/*.db-journal

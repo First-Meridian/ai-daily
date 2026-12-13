@@ -4,7 +4,8 @@
     "在 X 网页端建好 3 个私有 List（Make private）后，把 https://x.com/i/lists/你的ID 填进每组各自的 url 字段。",
     "X 官方限制：单个 List 最多 5,000 个账号，单账号最多 1,000 个 List；List 名称 1~25 字符且不能以数字开头。实操建议每个 List 控制在 20~60 个高活跃账号以保持信噪比。",
     "防坑提示：DeepSeek 梁文锋、月之暗面杨植麟、智谱唐杰在 X 上基本无公开活跃个人号，务必警惕高仿假号；添加时顺手核对头像与认证标识。",
-    "优化日志说明：每次发现待修/待增/待降噪账号，都会按轮次追加到 optimization_log（第 n 次优化）。每次运行 fetch.py 或触发 Skill 抓取时都会自动检查并提醒所有 status 为 pending 的条目；你在 X 上处理完后，把对应条目的 status 改为 done（或不需要改则改为 ignored）即可消除提醒。"
+    "优化日志说明：每次发现待修/待增/待降噪账号，都会按轮次追加到 optimization_log（第 n 次优化）。每次运行 fetch.py 或触发 Skill 抓取时都会自动检查并提醒所有 status 为 pending 的条目；你在 X 上处理完后，把对应条目的 status 改为 done（或不需要改则改为 ignored）即可消除提醒。",
+    "扫描截断说明：X Lists 扫描不设条数限制，按各 List 各自上期扫到的最新非置顶非转推推文时间水位截断（由 scripts/fetch.py --x-cutoff 自动读取，持久化在 data/seen.db 的 x_watermarks 表）。"
   ],
   "optimization_log": [
     {
@@ -244,7 +245,7 @@
     "official": "🟢 已官宣 — 官方账号/博客正式发布",
     "clue": "🟡 强线索 — 高管明确暗示、前端代码/灰度截图、SDK/榜单/OpenRouter 偷跑实证",
     "rumor": "🟠 业内传闻（待证实） — 匿名爆料、未经证实的截图或时间表，写稿严禁当实锤",
-    "community": "💬 社区反馈 — 一线实测体验、对比评测与冷静观点"
+    "community": "🟣 社区反馈 — 一线实测体验、对比评测与冷静观点"
   },
   "x_lists": [
     {
@@ -252,7 +253,7 @@
       "name": "AI 官方与负责人",
       "url": "https://x.com/i/lists/2129832995158946251",
       "default_credibility": "official_or_clue",
-      "max_posts_to_scan": 35,
+      "cutoff_mode": "watermark",
       "enabled": true,
       "note": "共 44 个实测在线成员（2026-12-11 核对）：海外官方号 18 + 国模官方号 13 + 海外高管 9 + 国模背景负责人/研究者 4。",
       "handles_quick_view": [
@@ -321,7 +322,7 @@
       "name": "AI 前瞻爆料与代码挖掘",
       "url": "https://x.com/i/lists/2129835539448922242",
       "default_credibility": "clue_or_rumor",
-      "max_posts_to_scan": 25,
+      "cutoff_mode": "watermark",
       "enabled": true,
       "note": "共 12 个实测在线成员（2026-12-11 核对）：海外代码挖掘 6 + 偷跑雷达/安全团队 4 + 开源深度盯盘 2。写稿前务必区分【🟡 强线索】与【🟠 待证实传闻】。",
       "handles_quick_view": [
@@ -433,12 +434,12 @@
       "name": "AI 一线实测与点评",
       "url": "https://x.com/i/lists/2129836389042974988",
       "default_credibility": "community",
-      "max_posts_to_scan": 25,
+      "cutoff_mode": "watermark",
       "enabled": true,
-      "note": "共 10 个账号（海外 6 + 中文双语 4），补齐真实上手体验、国模对比评测和冷静观点。",
+      "note": "共 8 个实测在线成员（2026-12-11 核对）：海外实测与点评 5 + 中文双语实测与快讯 3，补齐真实上手体验、国模对比评测和冷静观点（未搜到的 @TwoMinPapers 与 @imxiaohu 已在 optimization_log 第 1 轮归档忽略）。",
       "handles_quick_view": [
-        "@karpathy", "@emollick", "@simonw", "@swyx", "@rowancheung", "@TwoMinPapers",
-        "@op7418", "@dotey", "@vista8", "@imxiaohu"
+        "@karpathy", "@emollick", "@simonw", "@swyx", "@rowancheung",
+        "@op7418", "@dotey", "@vista8"
       ],
       "accounts": [
         { "handle": "@karpathy", "name": "Andrej Karpathy", "sub_group": "海外实测与点评", "default_tag": "community", "focus": "极高含金量的趋势判断、模型体感与科普长帖" },
@@ -446,12 +447,10 @@
         { "handle": "@simonw", "name": "Simon Willison", "sub_group": "海外实测与点评", "default_tag": "community", "focus": "极快的实测拆解、冷静不吹嘘" },
         { "handle": "@swyx", "name": "Swyx", "sub_group": "海外实测与点评", "default_tag": "community", "focus": "AI 工程师生态、行业趋势整理" },
         { "handle": "@rowancheung", "name": "Rowan Cheung", "sub_group": "海外实测与点评", "default_tag": "community", "focus": "热点汇总极快（注意过滤过度夸张的营销语气，尽量追回一手源）" },
-        { "handle": "@TwoMinPapers", "name": "Károly Zsolnai-Fehér", "sub_group": "海外实测与点评", "default_tag": "community", "status": "not_found", "status_note": "2026-12-07 登记：未搜到，暂未加入 List，待修复", "focus": "视觉/视频/论文类惊艳进展科普" },
 
         { "handle": "@op7418", "name": "歸藏 (Guizang)", "sub_group": "中文双语实测与快讯", "default_tag": "community", "focus": "国内外 AI 应用、视频/图像模型（可灵/海螺/万相等）一手实测极快" },
         { "handle": "@dotey", "name": "宝玉", "sub_group": "中文双语实测与快讯", "default_tag": "community", "focus": "高质量双语 AI 动态、长文精译、提示词与 Agent 工具点评" },
-        { "handle": "@vista8", "name": "向阳乔木", "sub_group": "中文双语实测与快讯", "default_tag": "community", "focus": "AI 编程工具、Agent 实践与普通人可落地的效率玩法" },
-        { "handle": "@imxiaohu", "name": "小互", "sub_group": "中文双语实测与快讯", "default_tag": "community", "status": "not_found", "status_note": "2026-12-07 登记：未搜到，暂未加入 List，待核实 @xiaohuggg", "focus": "国内外 AI 资讯与开源工具搬运极快（添加时可顺手核对 @xiaohuggg）" }
+        { "handle": "@vista8", "name": "向阳乔木", "sub_group": "中文双语实测与快讯", "default_tag": "community", "focus": "AI 编程工具、Agent 实践与普通人可落地的效率玩法" }
       ]
     }
   ]

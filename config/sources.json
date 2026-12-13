@@ -1,18 +1,18 @@
 {
   "_notes": [
     "AI 日报自动抓取信源配置（JSON 格式，Python 标准库零依赖直接读取）。",
-    "如需走本地代理，可填写 proxy 字段（如 http://127.0.0.1:7890），或在命令行传 --proxy，或设置 HTTP_PROXY / HTTPS_PROXY 环境变量。",
+    "代理优先级：--no-proxy / --proxy > 环境变量 (AI_DAILY_PROXY / HTTPS_PROXY / HTTP_PROXY) > config/local.json（已 gitignore） > 本文件 settings.proxy。",
     "运行 `python scripts/fetch.py --check` 可一键检测哪些信源在当前网络下可用。"
   ],
   "settings": {
     "default_hours": 30,
-    "schedule_note": "早报档：建议 07:45~08:15 抓取、08:30~09:00 发文；滚动收录昨日 08:00 ~ 今日 08:00（30h 含 6h 缓冲，配合 seen.db 跨天去重）",
+    "schedule_note": "抓前先跑 fetch.py --plan 确认时间范围：连续日更/同日加更自动衔接上期 committed 水位，断更 ≥1 天或首次运行默认「前一天 00:00 至现在」；max_items_per_source 设为 0 表示不限制单源条数",
     "timeout_seconds": 25,
-    "max_workers": 4,
+    "max_workers": 6,
     "retries": 2,
     "proxy": "http://127.0.0.1:7897",
     "user_agent": "Mozilla/5.0 (compatible; AIDailyBot/1.0; +https://localhost)",
-    "max_items_per_source": 15,
+    "max_items_per_source": 0,
     "reddit_min_score": 80,
     "hn_min_points": 60,
     "ai_keywords": [

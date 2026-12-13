@@ -4,15 +4,17 @@ AI Daily 公众号 Markdown -> 内联样式 HTML 排版脚本（纯 Python 3 标
 
 特点：
   - 正文全部使用内联 CSS，适配微信公众号后台（微信会剥离 <style> 与脚本）。
-  - 自动把外链 [文字](https://...) 转为文末编号脚注（默认开启，适配普通公众号无法跳外链的限制）。
-  - 自动美化可信度标签：🟢 已官宣 / 🟡 强线索 / 🟠 业内传闻 / 💬 社区反馈。
-  - 自动分离 `<!-- wechat-meta-start --> ... <!-- wechat-meta-end -->` 里的备选标题与封面建议到页面顶部卡片，
-    点「一键复制正文到公众号」时不会把备选标题一起粘进正文。
+  - 外链脚注默认关闭（保持早报版面简洁），需要时可传 --footnotes 开启。
+  - 自动美化可信度圆点：🟢 / 🟡 / 🟠 / 🟣（并对历史残留 💬 自动兜底为紫色圆点）。
+  - 自动集成规范质检（scripts/lint_article.py），渲染前打印违规与提醒（--strict-lint 可遇错阻断）。
+  - 自动分离顶部 wechat-meta（支持备选标题与摘要逐条一键复制）、wechat-post（≤1000 字贴图文案）
+    以及 cover.png / cover-1x1.png / images/ 预览卡，一键复制正文时自动跳过所有非正文区域。
 
 用法：
-  python scripts/render_wechat.py output/2026-12-07/article.md
-  python scripts/render_wechat.py output/2026-12-07/article.md --theme warm
-  python scripts/render_wechat.py output/2026-12-07/article.md --no-footnotes
+  python scripts/render_wechat.py output/2026-12-11/article.md
+  python scripts/render_wechat.py output/2026-12-11/article.md --theme warm
+  python scripts/render_wechat.py output/2026-12-11/article.md --strict-lint
+  python scripts/render_wechat.py output/2026-12-11/article.md --footnotes
 """
 
 from __future__ import annotations
@@ -95,6 +97,11 @@ BADGE_RULES = [
         r"🔵\s*",
         "●",
         "color:#2563eb;font-size:12px;margin-right:7px;vertical-align:1px;line-height:1;",
+    ),
+    (
+        r"💬\s*",
+        "●",
+        "color:#7c3aed;font-size:12px;margin-right:7px;vertical-align:1px;line-height:1;",
     ),
 ]
 
@@ -659,6 +666,7 @@ def markdown_to_wechat_html(
 
 def count_chars(text: str) -> int:
     plain = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    plain = re.sub(r"<!--.*?-->", "", plain, flags=re.DOTALL)
     plain = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", plain)
     cjk = len(re.findall(r"[\u4e00-\u9fff]", plain))
     words = len(re.findall(r"[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*", plain))
@@ -745,6 +753,202 @@ def group_media_by_index(media_items: list[dict[str, object]]) -> dict[int, list
     return grouped
 
 
+def collect_cover_previews(day_dir: Path) -> list[dict[str, object]]:
+    """收集同目录下的 cover.png（2.35:1 头图）与 cover-1x1.png（1:1 小图）供预览页展示。"""
+    specs = [
+        ("cover.png", "首条大图 · 2.35:1", "cover-wide"),
+        ("cover-1x1.png", "分享小图 · 1:1", "cover-square"),
+    ]
+    previews: list[dict[str, object]] = []
+    for fname, label, cls in specs:
+        p = day_dir / fname
+        if not p.is_file():
+            continue
+        size_kb = max(1, round(p.stat().st_size / 1024))
+        dim_str = ""
+        try:
+            from PIL import Image  # type: ignore
+            with Image.open(p) as im:
+                dim_str = f"{im.width}×{im.height}"
+        except Exception:
+            pass
+        previews.append({
+            "file": fname,
+            "href": urllib.parse.quote(fname),
+            "label": label,
+            "cls": cls,
+            "meta": f"{dim_str} · {size_kb} KB" if dim_str else f"{size_kb} KB",
+        })
+    return previews
+
+
+def parse_meta_sections(meta_md: str) -> dict[str, object]:
+    """解析 wechat-meta 中的备选标题列表、公众号摘要与其余辅助说明。"""
+    titles: list[dict[str, str]] = []
+    summary_lines: list[str] = []
+    other_lines: list[str] = []
+
+    section = "other"
+    for raw_line in meta_md.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        s = raw_line.strip()
+        if s.startswith("【备选标题"):
+            section = "titles"
+            continue
+        if s.startswith("【公众号摘要"):
+            section = "summary"
+            continue
+        if s.startswith("【"):
+            section = "other"
+            other_lines.append(raw_line)
+            continue
+
+        if section == "titles":
+            if not s:
+                continue
+            m = re.match(r"^(?:\d+[.、]|[-*+])\s*(?:[（(]([^）)]{1,12})[）)]\s*)?(.+)$", s)
+            if m:
+                titles.append({
+                    "tag": (m.group(1) or "").strip(),
+                    "text": m.group(2).strip(),
+                })
+            else:
+                titles.append({"tag": "", "text": s})
+        elif section == "summary":
+            if s:
+                summary_lines.append(s)
+        else:
+            other_lines.append(raw_line)
+
+    summary = " ".join(summary_lines).strip()
+    other_text = "\n".join(other_lines).strip()
+    return {
+        "titles": titles,
+        "summary": summary,
+        "other": other_text,
+    }
+
+
+def render_meta_card(meta_md: str) -> str:
+    if not meta_md:
+        return ""
+    parsed = parse_meta_sections(meta_md)
+    titles: list[dict[str, str]] = parsed["titles"]  # type: ignore[assignment]
+    summary: str = str(parsed["summary"] or "")
+    other: str = str(parsed["other"] or "")
+
+    # 若不是标准结构（无备选标题也无摘要），退回原始 <pre>
+    if not titles and not summary:
+        meta_esc = html.escape(meta_md)
+        return (
+            '<div class="meta-card">'
+            '<div class="meta-title">📝 发布辅助信息（不会被一键复制进正文）</div>'
+            f'<pre class="meta-body">{meta_esc}</pre>'
+            "</div>"
+        )
+
+    parts: list[str] = ['<div class="meta-card">', '<div class="meta-title">📝 发布辅助信息（点右侧按钮直接复制，不会混入正文）</div>']
+
+    if titles:
+        rows: list[str] = []
+        for idx, t in enumerate(titles, 1):
+            t_text = t["text"]
+            t_tag = t["tag"]
+            t_len = len(t_text)
+            len_cls = "meta-len meta-len-over" if t_len > 64 else "meta-len"
+            tag_html = f'<span class="meta-tag">{html.escape(t_tag)}</span>' if t_tag else ""
+            rows.append(
+                '<div class="meta-title-row">'
+                '<div class="meta-title-main">'
+                f'<span class="meta-idx">{idx}.</span>'
+                f"{tag_html}"
+                f'<span class="meta-title-text">{html.escape(t_text)}</span>'
+                f'<span class="{len_cls}" title="微信标题上限 64 字">{t_len}字</span>'
+                "</div>"
+                f'<button class="meta-copy-btn" type="button" data-copy-text="{html.escape(t_text, quote=True)}">复制标题</button>'
+                "</div>"
+            )
+        parts.append('<div class="meta-group-label">备选标题</div>')
+        parts.append(f'<div class="meta-title-list">{"".join(rows)}</div>')
+
+    if summary:
+        s_len = len(summary)
+        s_cls = "meta-len meta-len-over" if s_len > 120 else "meta-len"
+        parts.append('<div class="meta-group-label">公众号摘要</div>')
+        parts.append(
+            '<div class="meta-summary-box">'
+            f'<div class="meta-summary-text">{html.escape(summary)} <span class="{s_cls}" title="微信摘要上限 120 字">{s_len}字</span></div>'
+            f'<button class="meta-copy-btn" type="button" data-copy-text="{html.escape(summary, quote=True)}">复制摘要</button>'
+            "</div>"
+        )
+
+    if other:
+        parts.append(
+            '<details class="meta-notes">'
+            "<summary>查看封面与选题备注</summary>"
+            f'<pre class="meta-body">{html.escape(other)}</pre>'
+            "</details>"
+        )
+
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def render_lint_banner(lint_result: object | None) -> str:
+    """仅当规范质检发现硬违规 ERROR 时，在预览页顶部展示醒目提示（绝不混入正文复制）。"""
+    if lint_result is None:
+        return ""
+    err_cnt = int(getattr(lint_result, "error_count", 0))
+    if err_cnt <= 0:
+        return ""
+    issues = [iss for iss in getattr(lint_result, "issues", []) if getattr(iss, "severity", "") == "ERROR"]
+    scope_map = {"meta": "meta", "post": "贴图", "body": "正文"}
+    rows: list[str] = []
+    for iss in issues[:12]:
+        sc = scope_map.get(getattr(iss, "scope", ""), getattr(iss, "scope", ""))
+        ln = int(getattr(iss, "line", 0))
+        loc = f"L{ln}" if ln > 0 else "全局"
+        msg = html.escape(str(getattr(iss, "message", "")))
+        rows.append(f"<li><strong>[{html.escape(sc)} {loc}]</strong> {msg}</li>")
+    more = f"<li>……另有 {len(issues) - 12} 条请查看终端质检报告</li>" if len(issues) > 12 else ""
+    return (
+        '<div class="lint-card">'
+        f'<div class="lint-title">⚠️ 规范质检发现 {err_cnt} 处硬违规（请修正 article.md 后重跑渲染，本提示不会混入正文）</div>'
+        f'<ul class="lint-list">{"".join(rows)}{more}</ul>'
+        "</div>"
+    )
+
+
+def render_cover_card(cover_previews: list[dict[str, object]] | None) -> str:
+    if not cover_previews:
+        return ""
+    cards: list[str] = []
+    for cv in cover_previews:
+        fname = html.escape(str(cv["file"]))
+        href = html.escape(str(cv["href"]))
+        label = html.escape(str(cv["label"]))
+        meta = html.escape(str(cv["meta"]))
+        cls = html.escape(str(cv["cls"]))
+        cards.append(
+            f'<div class="cover-item {cls}">'
+            f'<a class="cover-thumb-link" href="{href}" target="_blank" title="点击新窗口查看高清封面：{fname}">'
+            f'<img class="cover-thumb" src="{href}" alt="{fname}" loading="lazy" />'
+            "</a>"
+            '<div class="cover-meta">'
+            f'<span class="cover-fname">{fname}</span>'
+            f'<span class="cover-badge">{label}</span>'
+            "</div>"
+            f'<div class="cover-sub">{meta}</div>'
+            "</div>"
+        )
+    return (
+        '<details class="cover-card">'
+        f'<summary class="cover-summary">🎨 当日公众号封面预览（已就绪 {len(cover_previews)} 张 · 点击展开核对日期与排版）</summary>'
+        '<div class="cover-tip">提示：首条大图上传 <code>cover.png</code>；分享小图/次条可直接用 <code>cover-1x1.png</code>（或在微信 1:1 裁切框中将 <code>cover.png</code> 左移居中）。</div>'
+        f'<div class="cover-grid">{"".join(cards)}</div>'
+        "</details>"
+    )
+
+
 def wrap_preview_page(
     title: str,
     meta_md: str,
@@ -752,17 +956,13 @@ def wrap_preview_page(
     char_count: int,
     post_md: str = "",
     media_items: list[dict[str, object]] | None = None,
+    cover_previews: list[dict[str, object]] | None = None,
+    lint_result: object | None = None,
 ) -> str:
     read_min = max(1, round(char_count / 400))
-    meta_section = ""
-    if meta_md:
-        meta_esc = html.escape(meta_md)
-        meta_section = (
-            '<div class="meta-card">'
-            '<div class="meta-title">📝 发布辅助信息（不会被一键复制进正文）</div>'
-            f'<pre class="meta-body">{meta_esc}</pre>'
-            "</div>"
-        )
+    lint_section = render_lint_banner(lint_result)
+    meta_section = render_meta_card(meta_md)
+    cover_section = render_cover_card(cover_previews)
 
     post_section = ""
     post_paragraphs = split_post_paragraphs(post_md)
@@ -900,6 +1100,18 @@ def wrap_preview_page(
       color: #6b7280;
       margin-top: -2px;
     }}
+    .lint-card {{
+      max-width: 677px;
+      margin: 0 auto 16px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #dc2626;
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-sizing: border-box;
+    }}
+    .lint-title {{ font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 6px; }}
+    .lint-list {{ margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.65; color: #7f1d1d; }}
     .meta-card {{
       max-width: 677px;
       margin: 0 auto 16px;
@@ -907,15 +1119,177 @@ def wrap_preview_page(
       border: 1px solid #fde68a;
       border-radius: 10px;
       padding: 14px 18px;
+      box-sizing: border-box;
     }}
-    .meta-title {{ font-size: 13px; font-weight: 700; color: #92400e; margin-bottom: 8px; }}
+    .meta-title {{ font-size: 13px; font-weight: 700; color: #92400e; margin-bottom: 10px; }}
+    .meta-group-label {{
+      font-size: 12px;
+      font-weight: 700;
+      color: #b45309;
+      margin: 10px 0 6px;
+    }}
+    .meta-title-list {{ display: flex; flex-direction: column; gap: 6px; }}
+    .meta-title-row, .meta-summary-box {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: 7px;
+      padding: 7px 10px;
+    }}
+    .meta-title-main {{
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #451a03;
+      min-width: 0;
+    }}
+    .meta-idx {{ font-weight: 700; color: #b45309; }}
+    .meta-tag {{
+      font-size: 11px;
+      font-weight: 600;
+      color: #92400e;
+      background: #fef3c7;
+      padding: 1px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }}
+    .meta-title-text {{ word-break: break-word; }}
+    .meta-summary-text {{
+      font-size: 13px;
+      line-height: 1.6;
+      color: #451a03;
+      word-break: break-word;
+    }}
+    .meta-len {{
+      font-size: 11px;
+      font-weight: 600;
+      color: #78716c;
+      background: #f5f5f4;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }}
+    .meta-len-over {{ color: #b91c1c; background: #fee2e2; }}
+    .meta-copy-btn {{
+      border: 1px solid #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }}
+    .meta-copy-btn:hover {{ background: #fef3c7; }}
+    .meta-notes {{
+      margin-top: 10px;
+      font-size: 12px;
+      color: #92400e;
+    }}
+    .meta-notes summary {{ cursor: pointer; font-weight: 600; user-select: none; }}
     .meta-body {{
-      margin: 0;
+      margin: 6px 0 0;
       white-space: pre-wrap;
       font-family: inherit;
-      font-size: 13px;
-      line-height: 1.65;
+      font-size: 12px;
+      line-height: 1.6;
       color: #451a03;
+    }}
+    .cover-card {{
+      max-width: 677px;
+      margin: 0 auto 16px;
+      background: #faf5ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 10px;
+      padding: 12px 18px;
+      box-sizing: border-box;
+    }}
+    .cover-summary {{
+      font-size: 13px;
+      font-weight: 700;
+      color: #6b21a8;
+      cursor: pointer;
+      user-select: none;
+    }}
+    .cover-tip {{
+      margin: 8px 0 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #7e22ce;
+    }}
+    .cover-tip code {{
+      font-family: Consolas, Menlo, monospace;
+      background: #f3e8ff;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }}
+    .cover-grid {{
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }}
+    @media (max-width: 560px) {{
+      .cover-grid {{ grid-template-columns: 1fr; }}
+    }}
+    .cover-item {{
+      background: #ffffff;
+      border: 1px solid #e9d5ff;
+      border-radius: 8px;
+      overflow: hidden;
+    }}
+    .cover-thumb-link {{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      height: 168px;
+      overflow: hidden;
+      border-bottom: 1px solid #f3e8ff;
+    }}
+    .cover-thumb {{
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }}
+    .cover-meta {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px 2px;
+    }}
+    .cover-fname {{
+      font-family: Consolas, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1f2937;
+    }}
+    .cover-badge {{
+      font-size: 10px;
+      font-weight: 600;
+      color: #6b21a8;
+      background: #f3e8ff;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }}
+    .cover-sub {{
+      padding: 0 9px 7px;
+      font-size: 11px;
+      color: #6b7280;
     }}
     .post-card {{
       max-width: 677px;
@@ -1229,7 +1603,9 @@ def wrap_preview_page(
     </div>
     <div class="copy-tip">提示：请用 Chrome / Edge 打开本页，在公众号后台「<strong>写新文章</strong>」（非图片/小绿书）正文区按 <strong>Ctrl+V</strong> 粘贴。</div>
   </div>
+  {lint_section}
   {meta_section}
+  {cover_section}
   {post_section}
   {media_section}
   <main class="paper">
@@ -1512,6 +1888,35 @@ def wrap_preview_page(
         setTimeout(() => {{ selectPostBtn.textContent = '全选'; }}, 2200);
       }});
     }}
+
+    document.querySelectorAll('.meta-copy-btn[data-copy-text]').forEach((copyBtn) => {{
+      const origLabel = copyBtn.textContent;
+      copyBtn.addEventListener('click', async () => {{
+        const txt = copyBtn.getAttribute('data-copy-text') || '';
+        let ok = false;
+        if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {{
+          try {{
+            await navigator.clipboard.writeText(txt);
+            ok = true;
+          }} catch (_) {{
+            ok = false;
+          }}
+        }}
+        if (!ok) {{
+          try {{
+            ok = copyViaCopyEvent(null, txt);
+          }} catch (_) {{
+            ok = false;
+          }}
+        }}
+        if (ok) {{
+          copyBtn.textContent = '已复制 ✓';
+          setTimeout(() => {{ copyBtn.textContent = origLabel; }}, 2000);
+        }} else {{
+          alert('自动复制被拦截，请手动选中复制。');
+        }}
+      }});
+    }});
   </script>
 </body>
 </html>
@@ -1568,7 +1973,7 @@ def maybe_generate_cover(
 
 
 def build_numbered_markdown(body_md: str) -> tuple[str, int]:
-    """按最终成稿 ### 顺序生成带编号终稿 Markdown（编号 [01]..[NN] 与 images/NN-* 严格一一对应）。"""
+    """按最终成稿 ### 顺序生成带编号终稿 Markdown（编号 [01]..[NN] 与 images/NN-* 严格一一对应，并剔除隐形 HTML 注释）。"""
     lines = body_md.replace("\r\n", "\n").replace("\r", "\n").strip().split("\n")
 
     in_code = False
@@ -1583,6 +1988,7 @@ def build_numbered_markdown(body_md: str) -> tuple[str, int]:
 
     width = 3 if total_items >= 100 else 2
     in_code = False
+    in_comment = False
     idx = 0
     out_lines: list[str] = []
     for ln in lines:
@@ -1592,34 +1998,102 @@ def build_numbered_markdown(body_md: str) -> tuple[str, int]:
             out_lines.append(ln)
             continue
         if not in_code:
+            if in_comment:
+                if "-->" in s:
+                    in_comment = False
+                continue
+            if s.startswith("<!--"):
+                if "-->" not in s:
+                    in_comment = True
+                continue
             m = re.match(r"^(###\s+)(?:\[\d+\]\s*)?(.+)$", ln)
             if m:
                 idx += 1
                 code = f"{idx:0{width}d}"
                 out_lines.append(f"{m.group(1)}[{code}] {m.group(2).strip()}")
                 continue
+        if not s and out_lines and not out_lines[-1].strip():
+            continue
         out_lines.append(ln)
 
-    return "\n".join(out_lines) + "\n", idx
+    return "\n".join(out_lines).strip() + "\n", idx
+
+
+def run_optional_lint(article_path: Path, show_times: bool = False) -> object | None:
+    """调用同目录 lint_article.py 执行确定性规范质检。"""
+    script_dir = str(Path(__file__).resolve().parent)
+    if script_dir not in sys.path:
+        sys.path.insert(0, script_dir)
+    try:
+        import lint_article  # type: ignore
+    except Exception as exc:
+        print(f"提示：未加载规范质检模块 lint_article.py（{exc}），跳过自动质检。", file=sys.stderr)
+        return None
+    res = lint_article.lint_file(article_path)
+    print(lint_article.format_report(res, show_times=show_times))
+    return res
+
+
+def maybe_commit_edition(out_path: Path, db_path: Path | None = None) -> None:
+    """渲染 output/<edition_id>/article.html 成功后自动提交该期为 committed，推进去重基准线与 X 水位。
+    仅在输出路径位于项目 output/<YYYY-MM-DD[-suffix]>/ 下时触发，避免渲染 examples/ 或测试文件污染正式库。
+    """
+    resolved_out = out_path.resolve()
+    root_dir = Path(__file__).resolve().parent.parent
+    output_root = (root_dir / "output").resolve()
+    edition_dir = resolved_out.parent
+    edition_id = edition_dir.name
+    if edition_dir.parent != output_root:
+        return
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}(?:-[A-Za-z0-9_]+)?", edition_id):
+        return
+
+    script_dir = str(Path(__file__).resolve().parent)
+    if script_dir not in sys.path:
+        sys.path.insert(0, script_dir)
+    try:
+        import fetch as fetch_mod  # type: ignore
+    except Exception as exc:
+        print(f"提示：未加载 fetch.py（{exc}），跳过自动定稿提交。", file=sys.stderr)
+        return
+
+    target_db = db_path or fetch_mod.DEFAULT_DB
+    info = fetch_mod.commit_edition(target_db, edition_id)
+    print(
+        f"已定稿提交期次：{info['edition_id']}（状态：committed｜审阅去重 {info['seen_count']} 条｜"
+        f"X 水位 {info['x_watermark_count']} 个；如暂不发布可执行 python scripts/fetch.py --uncommit --edition {info['edition_id']}）"
+    )
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="将 Markdown 渲染为可直接粘贴进公众号的 HTML，并自动生成带编号终稿与当日封面")
+    parser = argparse.ArgumentParser(description="将 Markdown 渲染为可直接粘贴进公众号的 HTML，并自动执行质检、生成带编号终稿与当日封面")
     parser.add_argument("input", type=Path, help="输入 Markdown 文件路径")
     parser.add_argument("-o", "--output", type=Path, default=None, help="输出 HTML 路径（默认同名 .html）")
     parser.add_argument("--theme", choices=list(THEMES.keys()), default="clean", help="配色主题")
     parser.add_argument("--footnotes", action="store_true", help="开启文末网址脚注（默认关闭，保持版面简洁）")
     parser.add_argument("--no-footnotes", action="store_true", help="（兼容旧参数）关闭文末网址脚注")
+    parser.add_argument("--no-lint", action="store_true", help="跳过渲染前自动规范质检")
+    parser.add_argument("--strict-lint", action="store_true", help="规范质检存在 ERROR 时中止渲染并返回非零退出码")
+    parser.add_argument("--show-times", action="store_true", help="质检报告中同时列出全文相对时间词便于复查")
     parser.add_argument("--no-numbered", action="store_true", help="跳过自动生成带编号终稿 article-numbered.md（默认开启）")
     parser.add_argument("--no-cover", action="store_true", help="跳过自动生成同目录 cover.png 与 cover-1x1.png（默认开启）")
     parser.add_argument("--cover-square", action="store_true", help="（兼容参数）生成 900×900 的 cover-1x1.png（现已默认开启）")
     parser.add_argument("--no-cover-square", action="store_true", help="跳过生成 900×900 的 cover-1x1.png")
     parser.add_argument("--cover-title", default="AI 早报", help="封面卡片主标题（默认：AI 早报）")
+    parser.add_argument("--no-commit", action="store_true", help="跳过自动将本期标记为 committed（演习/回放渲染时使用）")
+    parser.add_argument("--db", type=Path, default=None, help="指定 SQLite 去重库路径（默认 data/seen.db）")
     args = parser.parse_args()
 
     if not args.input.exists():
         print(f"错误：找不到输入文件 {args.input}", file=sys.stderr)
         return 1
+
+    lint_result = None
+    if not args.no_lint:
+        lint_result = run_optional_lint(args.input, show_times=args.show_times)
+        if args.strict_lint and lint_result is not None and getattr(lint_result, "error_count", 0) > 0:
+            print("错误：--strict-lint 已开启且存在规范硬违规，已中止 HTML 渲染。", file=sys.stderr)
+            return 1
 
     md_raw = args.input.read_text(encoding="utf-8")
     meta_md, body_md = extract_meta_block(md_raw)
@@ -1628,6 +2102,18 @@ def main() -> int:
     use_footnotes = bool(args.footnotes) and not bool(args.no_footnotes)
     out_path = args.output or args.input.with_suffix(".html")
     out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # 先生成封面，确保随后的 article.html 能直接内嵌最新封面预览卡
+    if not args.no_cover:
+        date_str = infer_article_date(args.input, body_md)
+        maybe_generate_cover(
+            date_str=date_str,
+            cover_out=out_path.parent / "cover.png",
+            title=args.cover_title,
+            square=not bool(args.no_cover_square),
+        )
+
+    cover_previews = collect_cover_previews(out_path.parent)
     media_items = collect_media_gallery(out_path.parent)
     media_by_index = group_media_by_index(media_items)
     content_html = markdown_to_wechat_html(
@@ -1644,6 +2130,8 @@ def main() -> int:
         char_count,
         post_md=post_md,
         media_items=media_items,
+        cover_previews=cover_previews,
+        lint_result=lint_result,
     )
     out_path.write_text(page_html, encoding="utf-8")
 
@@ -1664,16 +2152,10 @@ def main() -> int:
                 file=sys.stderr,
             )
     media_info = f"；配图预览 {len(media_items)} 张" if media_items else ""
-    print(f"已生成公众号排版预览：{out_path}（约 {char_count} 字{post_info}{media_info}{numbered_info}）")
-
-    if not args.no_cover:
-        date_str = infer_article_date(args.input, body_md)
-        maybe_generate_cover(
-            date_str=date_str,
-            cover_out=out_path.parent / "cover.png",
-            title=args.cover_title,
-            square=not bool(args.no_cover_square),
-        )
+    cover_info = f"；封面预览 {len(cover_previews)} 张" if cover_previews else ""
+    print(f"已生成公众号排版预览：{out_path}（约 {char_count} 字{post_info}{media_info}{cover_info}{numbered_info}）")
+    if not args.no_commit:
+        maybe_commit_edition(out_path, db_path=args.db)
     return 0
 
 

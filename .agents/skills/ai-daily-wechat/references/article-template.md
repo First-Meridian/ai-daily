@@ -47,12 +47,14 @@
 ## Google
 
 ### 🟡 标题独立成行
+<!-- src: https://blog.google/... | tweet: https://x.com/.../status/... | media: highlight -->
 
 据爆料，……；负责人 Logan Kilpatrick 也发布了预告动图呼应。
 
 ## Anthropic
 
 ### 🟡 标题一
+<!-- src: https://www.testingcatalog.com/... -->
 
 据 TestingCatalog 报道，……
 
